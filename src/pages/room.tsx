@@ -242,7 +242,8 @@ async function saveShareImage(blob: Blob, filename: string) {
   const file = new File([blob], filename, { type: 'image/png' });
   const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
   try {
-    if (nav.canShare && nav.canShare({ files: [file] })) {
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobile && nav.canShare && nav.canShare({ files: [file] })) {
       await nav.share({ files: [file] });
       return;
     }
