@@ -511,7 +511,7 @@ const UI: Record<Lang, {
     occultBirthdateLabel: '生年月日を入力してください',
     occultTarotLabel: '気になっていることがあれば教えてください（未入力でもOK）',
     occultSubmit: '占ってもらう',
-    shareImageButton: '📸 SNS用の画像を保存',
+    shareImageButton: '📸 あなたの今の心を絵にして保存（SNS用）',
     unlockDetailButton: '🔓 詳しい結果を見る',
     loadingText: '読み込み中...',
     alreadySubscribed: 'このメールアドレスは、すでにプレミアムプランに登録されています。',
