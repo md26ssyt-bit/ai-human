@@ -132,7 +132,7 @@ function pickShareSections(text: string): string {
   const parts: string[] = [];
   for (const k of keys) {
     const m = text.match(new RegExp('【' + k + '】[^【]*'));
-    if (m) parts.push(m[0].trim());
+     if (m) parts.push(m[0].replace(/占いは娯楽[^\n]*/g, '').trim());
   }
   return parts.length > 0 ? parts.join('\n\n') : text;
 }
@@ -222,15 +222,15 @@ async function createShareImage(opts: ShareImageOptions): Promise<Blob | null> {
     // 占術：本文（収まらない分は省略）
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
-    ctx.font = `40px ${font}`;
+    ctx.font = `34px ${font}`;
     const lines = wrapLines(ctx, opts.body, W - 240);
-    const maxLines = 18;
+    const maxLines = 24;
     const shown = lines.slice(0, maxLines);
     if (lines.length > maxLines) shown[maxLines - 1] = shown[maxLines - 1].replace(/.{0,1}$/, '…');
     let y = 540;
     for (const line of shown) {
       ctx.fillText(line, 120, y);
-      y += 62;
+      y += 50;
     }
     ctx.textAlign = 'center';
   }
@@ -2066,6 +2066,11 @@ export default function FortunePage() {
                     style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #ddd", background: "#f9f9f9", textAlign: "left" }}
                   >
                     {labelMap[k]}（{currency === 'jpy' ? '¥100' : '$1'}）
+                    {lang === 'ja' && (
+                      <div style={{ fontSize: 12, color: '#7a5bd0', marginTop: 2 }}>
+                        {({ astrology: '星があかす、あなたの隠れた才能', numerology: '数字が語る、あなたの秘密の性格', four_pillars: '生まれた日に隠れた、あなたの運の流れ', tarot: 'カードが答える、今のあなたの気がかり' } as Record<string, string>)[k]}
+                      </div>
+                    )}
                   </button>
                 );
               })}
