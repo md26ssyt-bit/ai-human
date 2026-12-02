@@ -126,6 +126,17 @@ const SHARE_CTA: Record<string, string> = {
   id: 'Coba juga',
   es: 'Pruébalo tú también',
 };
+// 結果の本文から、SNS用の3項目だけを抜き出す（見つからなければ本文をそのまま返す）
+function pickShareSections(text: string): string {
+  const keys = ['今日のラッキーパーソン', '今日のひとことツッコミ', '今日の背中押し'];
+  const parts: string[] = [];
+  for (const k of keys) {
+    const m = text.match(new RegExp('【' + k + '】[^【]*'));
+    if (m) parts.push(m[0].trim());
+  }
+  return parts.length > 0 ? parts.join('\n\n') : text;
+}
+
 async function createShareImage(opts: ShareImageOptions): Promise<Blob | null> {
   const W = 1080, H = 1920;
   const canvas = document.createElement('canvas');
@@ -2163,7 +2174,7 @@ export default function FortunePage() {
                   const blob = await createShareImage({
                     heading: t.topTitle,
                     title: occultTitle.replace(/^\S+\s/, ''),
-                    body: occultResultText,
+                    body: pickShareSections(occultResultText),
                     cta: SHARE_CTA[lang],
                     footer: 'adikio.com/room',
                   });
