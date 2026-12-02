@@ -126,6 +126,13 @@ const SHARE_CTA: Record<string, string> = {
   id: 'Coba juga',
   es: 'Pruébalo tú también',
 };
+const MENU_SUB: Record<string, Record<string, string>> = {
+  ja: { astrology: '星があかす、あなたの隠れた才能', numerology: '数字が語る、あなたの秘密の性格', four_pillars: '生まれた日に隠れた、あなたの運の流れ', tarot: 'カードが答える、今のあなたの気がかり' },
+  en: { astrology: 'The stars reveal your hidden talent', numerology: 'Numbers reveal your secret personality', four_pillars: 'The flow of your fortune, hidden in your birth date', tarot: 'The cards answer what is on your mind' },
+  zh: { astrology: '星星揭示你隐藏的才能', numerology: '数字道出你的秘密性格', four_pillars: '藏在出生日里的运势走向', tarot: '塔罗牌回答你现在的心事' },
+  id: { astrology: 'Bintang mengungkap bakat tersembunyimu', numerology: 'Angka mengungkap kepribadian rahasiamu', four_pillars: 'Aliran nasibmu yang tersembunyi di hari lahirmu', tarot: 'Kartu menjawab apa yang kamu pikirkan sekarang' },
+  es: { astrology: 'Las estrellas revelan tu talento oculto', numerology: 'Los números revelan tu personalidad secreta', four_pillars: 'El flujo de tu suerte, oculto en tu fecha de nacimiento', tarot: 'Las cartas responden a lo que tienes en mente' },
+};
 // 結果の本文から、SNS用の3項目だけを抜き出す（見つからなければ本文をそのまま返す）
 function pickShareSections(text: string): string {
   const keys = ['今日のラッキーパーソン', '今日のひとことツッコミ', '今日の背中押し'];
@@ -2066,9 +2073,9 @@ export default function FortunePage() {
                     style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #ddd", background: "#f9f9f9", textAlign: "left" }}
                   >
                     {labelMap[k]}（{currency === 'jpy' ? '¥100' : '$1'}）
-                    {lang === 'ja' && (
+                    {(
                       <div style={{ fontSize: 12, color: '#7a5bd0', marginTop: 2 }}>
-                        {({ astrology: '星があかす、あなたの隠れた才能', numerology: '数字が語る、あなたの秘密の性格', four_pillars: '生まれた日に隠れた、あなたの運の流れ', tarot: 'カードが答える、今のあなたの気がかり' } as Record<string, string>)[k]}
+                       {(MENU_SUB[lang] || MENU_SUB.ja)[k]}
                       </div>
                     )}
                   </button>
