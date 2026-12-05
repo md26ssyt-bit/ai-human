@@ -427,15 +427,15 @@ async function createShareImage(opts: ShareImageOptions): Promise<Blob | null> {
     }
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
-    ctx.font = `38px ${font}`;
+    ctx.font = `46px ${font}`;
     const lines = wrapLines(ctx, opts.body, W - 240);
-    const maxLines = 8;
+    const maxLines = 9;
     const shown = lines.slice(0, maxLines);
     if (lines.length > maxLines) shown[maxLines - 1] = shown[maxLines - 1].replace(/.{0,1}$/, '…');
-    let y = 1200;
+    let y = 1260;
     for (const line of shown) {
       ctx.fillText(line, 120, y);
-      y += 60;
+      y += 72;
     }
     ctx.textAlign = 'center';
   }
