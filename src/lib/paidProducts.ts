@@ -176,7 +176,7 @@ export async function callGeminiText(prompt: string, lang: string): Promise<stri
   const response = await fetch(apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-   body: JSON.stringify({ contents: [{ parts: [{ text: `${langInstruction}\n${prompt}\n\n${langInstruction}` }] }] }),
+   body: JSON.stringify({ contents: [{ parts: [{ text: `${langInstruction}\n${prompt}\n\n${langInstruction}${lang !== 'ja' ? ' Translate every heading inside 【】 into that language too. Do not leave any Japanese (hiragana, katakana or kanji headings) in your answer.' : ''}` }] }] }),
   });
   const data = await response.json();
   return data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
