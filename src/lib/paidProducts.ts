@@ -176,7 +176,7 @@ export async function callGeminiText(prompt: string, lang: string): Promise<stri
   const response = await fetch(apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents: [{ parts: [{ text: `${langInstruction}\n${prompt}` }] }] }),
+   body: JSON.stringify({ contents: [{ parts: [{ text: `${langInstruction}\n${prompt}\n\n${langInstruction}` }] }] }),
   });
   const data = await response.json();
   return data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
