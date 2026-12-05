@@ -85,6 +85,8 @@ export function buildChatPrompt(productKey: ProductKey, payload: any): string {
         '全体で25〜30文程度にしてください。今日の項目は、次の日付と星座にちなんで、内容が変わるようにしてください。' +
         `今日の日付は${new Date().toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric' })}です。` +
         '誰かを傷つける表現や、不安をあおる断定は避けてください。' +
+        '日本語以外で答えるときも、見出しは必ず【】で囲み、意味が分かるように翻訳してください。' +
+        '【今日の背中押し】は、SNSで共有されるため、2文以内で短くしてください。' +
         '最後に「占いは娯楽としてお楽しみください」と一言添えてください。' +
         'これはエンターテインメントとしての占いであり、断定しすぎない表現を使ってください。'
       );

@@ -135,6 +135,23 @@ const MENU_SUB: Record<string, Record<string, string>> = {
 };
 // 結果の本文から、SNS用の3項目だけを抜き出す（見つからなければ本文をそのまま返す）
 function pickShareSections(text: string): string {
+  // 見出しが翻訳されていても拾えるよう、各言語の言葉で探す
+  const words = '背中押し|encourag|push|boost|nudge|鼓励|加油|推一把|dorongan|semangat|dukungan|ánimo|empuj|aliento|impulso';
+  const m = text.match(new RegExp('【[^【】]*(?:' + words + ')[^【】]*】[^【]*', 'i'));
+  const cleanup = (s: string) => s
+    .replace(/【[^】]*】/, '')
+    .replace(/[^.!?。！？\n]*(?:占いは娯楽|entertainment|娱乐|娛樂|hiburan|entretenimiento)[^.!?。！？\n]*[.!?。！？]?/gi, '')
+    .trim();
+  if (m) {
+    const picked = cleanup(m[0]);
+    if (picked) return picked;
+  }
+  const sentences = text.split(/(?<=[。！？.!?])\s*/).filter(Boolean);
+  const joiner = /[ぁ-んァ-ン一-龥]/.test(text) ? '' : ' ';
+  return sentences.slice(0, 3).join(joiner);
+}
+
+function pickShareSectionsOld(text: string): string {
   const keys = ['今日の背中押し'];
   const parts: string[] = [];
   for (const k of keys) {
