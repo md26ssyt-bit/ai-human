@@ -144,6 +144,16 @@ function pickShareSections(text: string): string {
   return parts.length > 0 ? parts.join('\n\n') : text.split(/(?<=[。！？])/).slice(0, 3).join('');
 }
 
+// 手描きの絵の枚数（public/doodles に 1.png, 2.png… と置いた数）
+const DOODLE_COUNT = 1;
+function loadDoodle(n: number): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = `/doodles/${n}.png`;
+  });
+}
 // フードをかぶった占い師の絵。星の数・位置・色は、seed（本文の長さ）で人ごとに少し変わる
 function drawFortuneTeller(ctx: CanvasRenderingContext2D, W: number, seed: number) {
   ctx.save();
@@ -388,7 +398,16 @@ async function createShareImage(opts: ShareImageOptions): Promise<Blob | null> {
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.font = `34px ${font}`;
-       drawFortuneTeller(ctx, W, opts.body.length);
+    const doodle = DOODLE_COUNT > 0 ? await loadDoodle((opts.body.length % DOODLE_COUNT) + 1) : null;
+    if (doodle) {
+      const size = 640;
+      ctx.fillStyle = '#ffffff';
+      roundRectPath(ctx, W / 2 - size / 2 - 20, 480, size + 40, size + 40, 28);
+      ctx.fill();
+      ctx.drawImage(doodle, W / 2 - size / 2, 500, size, size);
+    } else {
+      drawFortuneTeller(ctx, W, opts.body.length);
+    }
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.font = `38px ${font}`;
