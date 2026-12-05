@@ -135,13 +135,101 @@ const MENU_SUB: Record<string, Record<string, string>> = {
 };
 // 結果の本文から、SNS用の3項目だけを抜き出す（見つからなければ本文をそのまま返す）
 function pickShareSections(text: string): string {
-  const keys = ['今日のラッキーパーソン', '今日のひとことツッコミ', '今日の背中押し'];
+  const keys = ['今日の背中押し'];
   const parts: string[] = [];
   for (const k of keys) {
     const m = text.match(new RegExp('【' + k + '】[^【]*'));
-     if (m) parts.push(m[0].replace(/占いは娯楽[^\n]*/g, '').trim());
+    if (m) parts.push(m[0].replace(/【[^】]*】/, '').replace(/占いは娯楽[^\n]*/g, '').trim());
   }
-  return parts.length > 0 ? parts.join('\n\n') : text;
+  return parts.length > 0 ? parts.join('\n\n') : text.split(/(?<=[。！？])/).slice(0, 3).join('');
+}
+
+// フードをかぶった占い師の絵。星の数・位置・色は、seed（本文の長さ）で人ごとに少し変わる
+function drawFortuneTeller(ctx: CanvasRenderingContext2D, W: number, seed: number) {
+  ctx.save();
+  const cx = W / 2;
+  const rnd = (n: number) => {
+    const v = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const hue = 260 + (seed % 80);
+  // 光の輪
+  const halo = ctx.createRadialGradient(cx, 800, 40, cx, 800, 330);
+  halo.addColorStop(0, `hsla(${hue}, 90%, 75%, 0.55)`);
+  halo.addColorStop(1, `hsla(${hue}, 90%, 75%, 0)`);
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(cx, 800, 330, 0, Math.PI * 2);
+  ctx.fill();
+  // 星
+  const star = (x: number, y: number, s: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y - s);
+    ctx.quadraticCurveTo(x, y, x + s, y);
+    ctx.quadraticCurveTo(x, y, x, y + s);
+    ctx.quadraticCurveTo(x, y, x - s, y);
+    ctx.quadraticCurveTo(x, y, x, y - s);
+    ctx.fill();
+  };
+  ctx.fillStyle = `hsl(${hue + 40}, 95%, 85%)`;
+  const count = 10 + (seed % 8);
+  for (let i = 0; i < count; i++) {
+    star(120 + rnd(i) * (W - 240), 520 + rnd(i + 50) * 620, 8 + rnd(i + 100) * 16);
+  }
+  // 三日月
+  ctx.fillStyle = '#fde68a';
+  ctx.shadowColor = 'rgba(253,230,138,0.9)';
+  ctx.shadowBlur = 30;
+  ctx.beginPath();
+  ctx.arc(cx + 230, 640, 56, Math.PI * 0.5, Math.PI * 1.5, false);
+  ctx.arc(cx + 254, 640, 46, Math.PI * 1.5, Math.PI * 0.5, true);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  // ローブ
+  ctx.fillStyle = '#120a26';
+  ctx.strokeStyle = `hsl(${hue}, 80%, 70%)`;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(cx - 240, 1120);
+  ctx.quadraticCurveTo(cx - 220, 880, cx - 90, 800);
+  ctx.lineTo(cx + 90, 800);
+  ctx.quadraticCurveTo(cx + 220, 880, cx + 240, 1120);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // フード
+  ctx.fillStyle = '#1b1038';
+  ctx.beginPath();
+  ctx.ellipse(cx, 710, 120, 140, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // 顔の影
+  ctx.fillStyle = '#05020c';
+  ctx.beginPath();
+  ctx.ellipse(cx, 725, 80, 98, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // 光る目
+  ctx.fillStyle = '#f0abfc';
+  ctx.shadowColor = '#f0abfc';
+  ctx.shadowBlur = 20;
+  ctx.beginPath();
+  ctx.arc(cx - 30, 715, 9, 0, Math.PI * 2);
+  ctx.arc(cx + 30, 715, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  // 水晶玉
+  const ball = ctx.createRadialGradient(cx - 20, 960, 8, cx, 985, 78);
+  ball.addColorStop(0, '#ffffff');
+  ball.addColorStop(0.4, `hsl(${hue + 30}, 90%, 75%)`);
+  ball.addColorStop(1, `hsl(${hue}, 70%, 35%)`);
+  ctx.fillStyle = ball;
+  ctx.shadowColor = `hsl(${hue + 30}, 90%, 75%)`;
+  ctx.shadowBlur = 40;
+  ctx.beginPath();
+  ctx.arc(cx, 985, 72, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 async function createShareImage(opts: ShareImageOptions): Promise<Blob | null> {
@@ -230,14 +318,18 @@ async function createShareImage(opts: ShareImageOptions): Promise<Blob | null> {
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.font = `34px ${font}`;
+       drawFortuneTeller(ctx, W, opts.body.length);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.font = `38px ${font}`;
     const lines = wrapLines(ctx, opts.body, W - 240);
-    const maxLines = 24;
+    const maxLines = 8;
     const shown = lines.slice(0, maxLines);
     if (lines.length > maxLines) shown[maxLines - 1] = shown[maxLines - 1].replace(/.{0,1}$/, '…');
-    let y = 540;
+    let y = 1200;
     for (const line of shown) {
       ctx.fillText(line, 120, y);
-      y += 50;
+      y += 60;
     }
     ctx.textAlign = 'center';
   }
