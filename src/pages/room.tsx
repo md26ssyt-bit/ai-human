@@ -333,7 +333,7 @@ async function createShareImage(opts: ShareImageOptions): Promise<Blob | null> {
     }
     ctx.textAlign = 'center';
   }
-  if (opts.cta) {
+    if (false && opts.cta) {
     ctx.fillStyle = '#f0abfc';
     ctx.font = `bold 40px ${font}`;
     ctx.textAlign = 'center';
