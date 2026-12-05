@@ -153,6 +153,7 @@ function drawFortuneTeller(ctx: CanvasRenderingContext2D, W: number, seed: numbe
     return v - Math.floor(v);
   };
   const hue = 260 + (seed % 80);
+  const variant = seed % 4;
   // 光の輪
   const halo = ctx.createRadialGradient(cx, 800, 40, cx, 800, 330);
   halo.addColorStop(0, `hsla(${hue}, 90%, 75%, 0.55)`);
@@ -205,7 +206,7 @@ function drawFortuneTeller(ctx: CanvasRenderingContext2D, W: number, seed: numbe
   ctx.fill();
   ctx.stroke();
   // 顔の影
-  ctx.fillStyle = '#05020c';
+  ctx.fillStyle = variant === 3 ? '#1b1038' : '#05020c';
   ctx.beginPath();
   ctx.ellipse(cx, 725, 80, 98, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -214,10 +215,79 @@ function drawFortuneTeller(ctx: CanvasRenderingContext2D, W: number, seed: numbe
   ctx.shadowColor = '#f0abfc';
   ctx.shadowBlur = 20;
   ctx.beginPath();
-  ctx.arc(cx - 30, 715, 9, 0, Math.PI * 2);
-  ctx.arc(cx + 30, 715, 9, 0, Math.PI * 2);
+  ctx.arc(cx - 30, 715, variant === 3 ? 0 : 9, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
+    // 変な絵のバリエーション
+  if (variant === 1) {
+    // 頭にネコ
+    ctx.fillStyle = '#f5c27a';
+    ctx.strokeStyle = '#3b2412';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(cx, 548, 78, 52, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 70, 525);
+    ctx.lineTo(cx - 60, 450);
+    ctx.lineTo(cx - 20, 505);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + 70, 525);
+    ctx.lineTo(cx + 60, 450);
+    ctx.lineTo(cx + 20, 505);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#3b2412';
+    ctx.beginPath();
+    ctx.arc(cx - 28, 545, 7, 0, Math.PI * 2);
+    ctx.arc(cx + 28, 545, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, 565);
+    ctx.quadraticCurveTo(cx, 578, cx + 12, 565);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + 74, 556);
+    ctx.quadraticCurveTo(cx + 140, 540, cx + 120, 470);
+    ctx.stroke();
+  }
+  if (variant === 2) {
+    // おにぎり
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#d4d4d8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx, 905);
+    ctx.quadraticCurveTo(cx + 20, 905, cx + 85, 1035);
+    ctx.quadraticCurveTo(cx + 95, 1065, cx + 60, 1065);
+    ctx.lineTo(cx - 60, 1065);
+    ctx.quadraticCurveTo(cx - 95, 1065, cx - 85, 1035);
+    ctx.quadraticCurveTo(cx - 20, 905, cx, 905);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0b1f14';
+    ctx.fillRect(cx - 44, 1000, 88, 65);
+  }
+  if (variant === 3) {
+    // 後ろ姿で、お尻がぷりん（軽い表現）
+    ctx.fillStyle = '#fcd9c4';
+    ctx.strokeStyle = '#c98f74';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx - 50, 1098, 58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 50, 1098, 58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
   // 水晶玉
   const ball = ctx.createRadialGradient(cx - 20, 960, 8, cx, 985, 78);
   ball.addColorStop(0, '#ffffff');
@@ -227,7 +297,7 @@ function drawFortuneTeller(ctx: CanvasRenderingContext2D, W: number, seed: numbe
   ctx.shadowColor = `hsl(${hue + 30}, 90%, 75%)`;
   ctx.shadowBlur = 40;
   ctx.beginPath();
-  ctx.arc(cx, 985, 72, 0, Math.PI * 2);
+  ctx.arc(cx, 985, (variant === 0 || variant === 1) ? 72 : 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
