@@ -87,7 +87,7 @@ export function buildChatPrompt(productKey: ProductKey, payload: any): string {
         '誰かを傷つける表現や、不安をあおる断定は避けてください。' +
         '日本語以外で答えるときも、見出しは必ず【】で囲み、意味が分かるように翻訳してください。' +
         '【今日の背中押し】は、SNSで共有されるため、2文以内で短くしてください。' +
-        '最後に「占いは娯楽としてお楽しみください」と一言添えてください。' +
+       '最後に、「占いは娯楽としてお楽しみください」という意味の一言を、答える言語に翻訳して添えてください。' +
         'これはエンターテインメントとしての占いであり、断定しすぎない表現を使ってください。'
       );
     case 'numerology':
@@ -173,12 +173,14 @@ export async function callGeminiText(prompt: string, lang: string): Promise<stri
   const apiKey = process.env.GEMINI_API_KEY;
   const langInstruction = LANG_INSTRUCTIONS[lang] || LANG_INSTRUCTIONS.ja;
   const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  const extra = lang !== 'ja'
+    ? ' Translate every heading inside 【】 into that language too. Do not leave any Japanese (hiragana, katakana or kanji) in your answer. In particular, translate headings such as 強み, 流れ and 距離を置くと楽な人, and translate the final disclaimer that fortune telling is only entertainment.'
+    : '';
   const response = await fetch(apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-   body: JSON.stringify({ contents: [{ parts: [{ text: `${langInstruction}\n${prompt}\n\n${langInstruction}${lang !== 'ja' ? ' Translate every heading inside 【】 into that language too. Do not leave any Japanese (hiragana, katakana or kanji headings) in your answer.' : ''}` }] }] }),
+    body: JSON.stringify({ contents: [{ parts: [{ text: `${langInstruction}\n${prompt}\n\n${langInstruction}${extra}` }] }] }),
   });
   const data = await response.json();
   return data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
 }
- 
