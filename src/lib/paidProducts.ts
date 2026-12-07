@@ -170,7 +170,7 @@ export function buildPdfPrompt(productKey: ProductKey, payload: any): string {
 }
  
 const LEFTOVER_FIX: Record<string, Record<string, string>> = {
-  zh: { '強み': '优势', '流れ': '走向', 'ツッコミ': '吐槽', '背中押し': '鼓励' },
+  zh: { '今日': '今天', '強み': '优势', '流れ': '走向', 'ツッコミ': '吐槽', '背中押し': '鼓励' },
   en: { '強み': 'Strengths', '流れ': 'Flow', 'ツッコミ': 'Quip', '背中押し': 'Encouragement' },
   id: { '強み': 'Kekuatan', '流れ': 'Alur', 'ツッコミ': 'Celetukan', '背中押し': 'Dorongan' },
   es: { '強み': 'Fortalezas', '流れ': 'Tendencia', 'ツッコミ': 'Comentario', '背中押し': 'Ánimo' },
