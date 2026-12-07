@@ -169,6 +169,20 @@ export function buildPdfPrompt(productKey: ProductKey, payload: any): string {
   }
 }
  
+const LEFTOVER_FIX: Record<string, Record<string, string>> = {
+  zh: { '強み': '优势', '流れ': '走向', 'ツッコミ': '吐槽', '背中押し': '鼓励' },
+  en: { '強み': 'Strengths', '流れ': 'Flow', 'ツッコミ': 'Quip', '背中押し': 'Encouragement' },
+  id: { '強み': 'Kekuatan', '流れ': 'Alur', 'ツッコミ': 'Celetukan', '背中押し': 'Dorongan' },
+  es: { '強み': 'Fortalezas', '流れ': 'Tendencia', 'ツッコミ': 'Comentario', '背中押し': 'Ánimo' },
+};
+function fixLeftovers(text: string, lang: string): string {
+  const table = LEFTOVER_FIX[lang];
+  if (!table) return text;
+  let out = text;
+  for (const from of Object.keys(table)) out = out.split(from).join(table[from]);
+  return out;
+}
+
 export async function callGeminiText(prompt: string, lang: string): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   const langInstruction = LANG_INSTRUCTIONS[lang] || LANG_INSTRUCTIONS.ja;
@@ -182,5 +196,6 @@ export async function callGeminiText(prompt: string, lang: string): Promise<stri
     body: JSON.stringify({ contents: [{ parts: [{ text: `${langInstruction}\n${prompt}\n\n${langInstruction}${extra}` }] }] }),
   });
   const data = await response.json();
-  return data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+    const out: string = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+  return fixLeftovers(out, lang);
 }
