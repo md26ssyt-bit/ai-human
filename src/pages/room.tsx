@@ -162,7 +162,7 @@ function pickShareSectionsOld(text: string): string {
 }
 
 // 手描きの絵の枚数（public/doodles に 1.png, 2.png… と置いた数）
-const DOODLE_COUNT = 1;
+const DOODLE_COUNT = 22;
 function loadDoodle(n: number): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
