@@ -1333,7 +1333,11 @@ export default function FortunePage() {
   useEffect(() => {
     if (typeof navigator === 'undefined') return;
     const nav = (navigator.language || 'ja').toLowerCase();
-    const detected: Lang = nav.startsWith('ja') ? 'ja' : nav.startsWith('zh') ? 'zh' : nav.startsWith('id') ? 'id' : 'en';
+        let saved: string | null = null;
+    try { saved = localStorage.getItem('adikioLang'); } catch (e) {}
+    const detected: Lang = (saved && ['ja', 'en', 'zh', 'id', 'es'].includes(saved))
+      ? (saved as Lang)
+      : nav.startsWith('ja') ? 'ja' : nav.startsWith('zh') ? 'zh' : nav.startsWith('id') ? 'id' : nav.startsWith('es') ? 'es' : 'en';
     langRef.current = detected;
     setLang(detected);
   }, []);
@@ -1668,6 +1672,7 @@ export default function FortunePage() {
           const resultLang = (data.lang || 'ja') as Lang;
           setLang(resultLang);
           langRef.current = resultLang;
+          try { localStorage.setItem('adikioLang', resultLang); } catch (e) {}
           characterRef.current = data.character || 'woman';
           setCharacter(data.character || 'woman');
 
@@ -1890,7 +1895,7 @@ export default function FortunePage() {
         {(['ja', 'en', 'zh', 'id', 'es'] as Lang[]).map((l) => (
           <button
             key={l}
-            onClick={() => { setLang(l); langRef.current = l; }}
+           onClick={() => { setLang(l); langRef.current = l; try { localStorage.setItem('adikioLang', l); } catch (e) {} }}
             style={{
               border: "none", borderRadius: 16, padding: "4px 10px", fontSize: 12, cursor: "pointer",
               background: lang === l ? "#fff" : "transparent",
