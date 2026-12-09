@@ -9,8 +9,8 @@ function parseStaff(staffInfo: string) {
   return (staffInfo || '')
     .split(',')
     .map((s) => {
-      const [name, , phone] = s.split(':');
-      return { name: (name || '').trim(), phone: (phone || '').trim() };
+     const [name, , phone, avail] = s.split(':');
+     return { name: (name || '').trim(), phone: (phone || '').trim(), away: (avail || '').trim() === 'away' };
     })
     .filter((s) => s.name);
 }
@@ -50,7 +50,10 @@ export function kioskFlowReply(message: string, history: unknown, staffInfo: str
     const { company, name } = parseVisitor(message);
     const who = name ? (company ? `${company}の${name}` : name) : company || 'お名前未確認';
     const spoken = name ? `${who}様ですね。` : '承知いたしました。';
-    const call = target.phone ? `[CALL:${target.name}:${target.phone}]` : '';
+    const call = (target.phone && !target.away) ? `[CALL:${target.name}:${target.phone}]` : '';
+    if (target.away) {
+      return `${spoken}${target.name}様はただいま席を外しております。お越しになったことは担当者へお伝えしますので、ご安心ください。[NOTIFY:${target.name}:${who}:不在のためご伝言]${tag}`;
+    }
     return `${spoken}${target.name}様をお呼びしますので、少々お待ちください。[NOTIFY:${target.name}:${who}:来訪のご連絡]${call}${tag}`;
   }
 
