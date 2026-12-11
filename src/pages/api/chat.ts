@@ -454,14 +454,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       console.log("systemPrompt:", systemPrompt);
       console.log("greeting:", data?.greeting);
  
-       console.log('DEBUG customerId:', customerId ? 'あり' : 'なし', 'email:', email ? 'あり' : 'なし');
-      if (customerId) {
-       const { data: staffData, error: staffError } = await supabase
+           if (customerId) {
+       const { data: staffData, error: staffError } = await supabaseAdmin
           .from('staff')
           .select('name, email, phone, status, weekly_hours')
           .eq('customer_id', customerId);
-        console.log('DEBUG staffData件数:', staffData ? staffData.length : 'null', 'error:', staffError ? staffError.message : 'なし');
-        if (staffData && staffData.length > 0) {
+                if (staffData && staffData.length > 0) {
           staffInfo = staffData.map((s: any) => `${s.name}:${s.email}:${s.phone || ''}`).join(',');
           staffFlowInfo = staffData.map((s: any) => `${s.name}:${s.email}:${s.phone || ''}:${staffAvailability(s)}`).join(',');
         }
