@@ -455,7 +455,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       console.log("greeting:", data?.greeting);
  
            if (customerId) {
-       const { data: staffData, error: staffError } = await supabaseAdmin
+       const { data: staffData } = await supabaseAdmin
           .from('staff')
           .select('name, email, phone, status, weekly_hours')
           .eq('customer_id', customerId);
@@ -472,8 +472,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           .map((h: any) => `${h && h.role === 'ai' ? '受付' : 'ユーザー'}: ${String((h && h.text) || '').replace(/\[[^\]]*\]?/g, '').slice(0, 200)}`)
           .join('\n')
       : '';
-     console.log('staffFlowInfo:', staffFlowInfo.replace(/[^,:]*@[^,:]*/g, '***'));
-     const fixedReply = (!mode && lang !== 'en') ? kioskFlowReply(message, rawHistory, staffFlowInfo) : null;
+          const fixedReply = (!mode && lang !== 'en') ? kioskFlowReply(message, rawHistory, staffFlowInfo) : null;
     const englishRule = lang === 'en' ? '\nIMPORTANT: The visitor is using English. Reply ONLY in English, politely and briefly (within 3 sentences). Keep the [EMOTION:...] tag at the end. When calling a staff member, keep the same [NOTIFY:staff name:visitor name:purpose] format, and if the visitor name or company is not yet known, ask for it in English first.' : '';
 const rawText = fixedReply ?? await callGemini(`${systemPrompt}${englishRule}
 必ず自然な会話文だけを返してください。
