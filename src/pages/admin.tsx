@@ -30,6 +30,7 @@ export default function Admin() {
   const [issueDate, setIssueDate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [sendingInvoice, setSendingInvoice] = useState(false);
+  const [adminOk, setAdminOk] = useState(false);
   useEffect(() => {
     const checkAdmin = async () => {
       const { data } = await supabase.auth.getSession();
@@ -44,6 +45,7 @@ export default function Admin() {
         router.push("/login");
         return;
       }
+        setAdminOk(true);
       fetchCustomers();
     };
     checkAdmin();
@@ -191,7 +193,8 @@ const sendInvoice = async () => {
     alert("送信に失敗しました");
   }
 };
-  return (
+    if (!adminOk) return null;
+    return (
     <div style={{ padding: "40px", maxWidth: "800px", margin: "0 auto", position: "relative" }}>
       {/* ログアウトボタン */}
       <button
