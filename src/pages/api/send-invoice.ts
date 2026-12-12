@@ -11,11 +11,32 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
+async function checkAdmin(req: NextApiRequest): Promise<number> {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!token) return 401;
+
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error || !data?.user?.email) return 401;
+
+  const email = data.user.email.trim().toLowerCase();
+  const admins = (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
+  return admins.includes(email) ? 200 : 403;
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).end();
 
-  console.log("req.body:", JSON.stringify(req.body));
-  const { invoiceId } = req.body;
+  const authStatus = await checkAdmin(req);
+  if (authStatus !== 200) {
+    return res.status(authStatus).json({ error: authStatus === 401 ? 'Unauthorized' : 'Forbidden' });
+  }
+
+   const { invoiceId } = req.body;
 
   const { data: invoice, error } = await supabase
     .from('invoices')
@@ -23,8 +44,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     .eq('id', invoiceId)
     .single();
 
-  console.log("invoice:", invoice, "error:", error);
-  if (error || !invoice) return res.status(404).json({ error: '請求書が見つかりません' });
+   if (error || !invoice) return res.status(404).json({ error: '請求書が見つかりません' });
 
   const fontPath = path.join(process.cwd(), 'public', 'fonts', 'NotoSansJP-Regular.ttf');
   const boldFontPath = path.join(process.cwd(), 'public', 'fonts', 'PhillySans.otf');

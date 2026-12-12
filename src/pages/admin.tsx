@@ -37,6 +37,13 @@ export default function Admin() {
         router.push("/login");
         return;
       }
+       const chk = await fetch('/api/staff?customer_id=00000000-0000-0000-0000-000000000000', {
+        headers: { Authorization: `Bearer ${data.session.access_token}` },
+      });
+      if (chk.status === 401 || chk.status === 403) {
+        router.push("/login");
+        return;
+      }
       fetchCustomers();
     };
     checkAdmin();
@@ -60,18 +67,26 @@ export default function Admin() {
   };
 
   const addCustomer = async () => {
-    await supabase.auth.signUp({ email, password });
-    await supabase.from("customers").insert({
-      email,
-      company_name: companyName,
-      prompt,
-      vrm_url: vrmUrl,
-      notify_email: notifyEmail,
-      greeting: greeting,
-      voice_name: voiceName, 
-      sheet_id: sheetId,
-      created_at: new Date().toISOString(),
+       const addRes = await fetch('/api/admin-customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+      body: JSON.stringify({
+        email,
+        password,
+        company_name: companyName,
+        prompt,
+        vrm_url: vrmUrl,
+        notify_email: notifyEmail,
+        greeting: greeting,
+        voice_name: voiceName,
+        sheet_id: sheetId,
+      }),
     });
+    if (!addRes.ok) {
+      const j = await addRes.json().catch(() => ({}));
+      alert('追加に失敗しました: ' + (j.error || addRes.status));
+      return;
+    }
     fetchCustomers();
     setEmail("");
     setCompanyName("");
@@ -82,14 +97,20 @@ export default function Admin() {
   };
 
   const deleteCustomer = async (id: string, email: string) => {
-    await supabase.from("customers").delete().eq("id", id);
+      await fetch('/api/admin-customers', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+      body: JSON.stringify({ id }),
+    });
     fetchCustomers();
   };
 const updateCustomer = async () => {
   if (!editingCustomer) return;
-  await supabase
-    .from('customers')
-    .update({
+   await fetch('/api/admin-customers', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+    body: JSON.stringify({
+      id: editingCustomer.id,
       company_name: editingCustomer.company_name,
       prompt: editingCustomer.prompt,
       vrm_url: editingCustomer.vrm_url,
@@ -97,8 +118,8 @@ const updateCustomer = async () => {
       greeting: editingCustomer.greeting,
       voice_name: editingCustomer.voice_name,
       sheet_id: editingCustomer.sheet_id,
-    })
-    .eq('id', editingCustomer.id);
+    }),
+  });
   setEditingCustomer(null);
   fetchCustomers();
 };
@@ -135,25 +156,28 @@ const sendInvoice = async () => {
 
   const total = invoiceItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
   console.log("inserting invoice...");
-  const { data: invoice, error } = await supabase
-    .from("invoices")
-    .insert({
+   const invRes = await fetch('/api/admin-invoice', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+    body: JSON.stringify({
       customer_email: customer.email,
       company_name: customer.company_name,
       items: invoiceItems,
       total,
       issue_date: issueDate,
       due_date: dueDate,
-    })
-    .select()
-    .single();
+    }),
+  });
+  const invJson = await invRes.json().catch(() => ({}));
+  const invoice = invRes.ok && invJson.id ? { id: invJson.id } : null;
+  const error = invRes.ok ? null : invJson.error;
   console.log("invoice:", invoice, "error:", error);
   if (error || !invoice) return alert("請求書の作成に失敗しました");
 
   setSendingInvoice(true);
   const res = await fetch("/api/send-invoice", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(await authHeaders()) },
     body: JSON.stringify({ invoiceId: invoice.id }),
   });
 
