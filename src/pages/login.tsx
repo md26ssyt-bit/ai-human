@@ -8,33 +8,32 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
- const handleLogin = async () => {
-  // 既存セッションをチェック
-  const { data: existingCustomer } = await supabase
-    .from('customers')
-    .select('session_id, session_updated_at')
-    .eq('email', email)
-    .single();
-
-  if (existingCustomer?.session_updated_at) {
-   const lastUpdate = new Date(existingCustomer.session_updated_at + 'Z').getTime();
-    const now = Date.now();
-    console.log("lastUpdate:", lastUpdate);
-    console.log("now:", now);
-    console.log("差分(ms):", now - lastUpdate);
-    if (now - lastUpdate < 8000) {
-      setError("他のデバイスで使用中のため、ログインできません");
+   const handleLogin = async () => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) {
+      setError("メールアドレスまたはパスワードが違います");
       return;
     }
-  }
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-  if (error) {
-    setError("メールアドレスまたはパスワードが違います");
-  } else {
+    // ログイン後（認証済み）に、他の端末の使用状況を確認する
+    const { data: existingCustomer } = await supabase
+      .from('customers')
+      .select('session_updated_at')
+      .eq('email', email)
+      .single();
+
+    if (existingCustomer?.session_updated_at) {
+      const lastUpdate = new Date(existingCustomer.session_updated_at + 'Z').getTime();
+      if (Date.now() - lastUpdate < 8000) {
+        await supabase.auth.signOut();
+        setError("他のデバイスで使用中のため、ログインできません");
+        return;
+      }
+    }
+
     const newSessionId = crypto.randomUUID();
     localStorage.setItem('mySessionId', newSessionId);
     await supabase
@@ -42,8 +41,7 @@ export default function Login() {
       .update({ session_id: newSessionId })
       .eq('email', email);
     router.push("/kiosk");
-  }
-};
+  };
   return (
   <>
   <style>{`@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');`}</style>
