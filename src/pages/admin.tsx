@@ -47,8 +47,14 @@ export default function Admin() {
     if (data) setCustomers(data);
   };
 
+   const authHeaders = async (): Promise<Record<string, string>> => {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token || '';
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
+
   const fetchStaff = async (customerId: string) => {
-    const res = await fetch(`/api/staff?customer_id=${customerId}`);
+       const res = await fetch(`/api/staff?customer_id=${customerId}`, { headers: await authHeaders() });
     const { data } = await res.json();
     if (data) setStaffList(data);
   };
@@ -100,7 +106,7 @@ const updateCustomer = async () => {
     if (!selectedCustomerId || !staffName || !staffEmail) return;
     await fetch('/api/staff', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+           headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
       body: JSON.stringify({
         customer_id: selectedCustomerId,
         name: staffName,
@@ -117,7 +123,7 @@ const updateCustomer = async () => {
   const deleteStaff = async (id: string) => {
     await fetch('/api/staff', {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
+           headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
       body: JSON.stringify({ id }),
     });
     if (selectedCustomerId) fetchStaff(selectedCustomerId);
