@@ -441,7 +441,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     let customerId = '';
  
     if (email) {
-      const { data } = await supabase
+      const { data } = await supabaseAdmin
         .from('customers')
         .select('id, prompt, notify_email, company_name, greeting')
         .eq('email', email)
