@@ -283,10 +283,11 @@ const greetingText = customer?.greeting || "こんにちは";
 // 5秒ごとにsession_updated_atを更新
 setInterval(async () => {
    console.log("session_updated_at更新中...");  // ← ここに追加
-  await supabase
+  const { error: updErr, count: updCount } = await supabase
     .from('customers')
-    .update({ session_updated_at: new Date().toISOString() })
+    .update({ session_updated_at: new Date().toISOString() }, { count: 'exact' })
     .eq('email', userEmail);
+  console.log('DEBUG session update:', updErr ? updErr.message : 'ok', 'rows:', updCount);
 }, 5000);
   // 自動挨拶
  
