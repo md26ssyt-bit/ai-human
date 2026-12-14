@@ -8,13 +8,23 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-   const handleLogin = async () => {
+     const handleLogin = async () => {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     if (error) {
       setError("メールアドレスまたはパスワードが違います");
+      return;
+    }
+
+    // 状態入力用アカウントは、受付の二重ログイン防止の対象外
+    const roleRes = await fetch('/api/login-role', {
+      headers: { Authorization: `Bearer ${data.session?.access_token || ''}` },
+    });
+    const roleJson = await roleRes.json().catch(() => ({}));
+    if (roleJson.role === 'status') {
+      router.push("/staff-status");
       return;
     }
 
