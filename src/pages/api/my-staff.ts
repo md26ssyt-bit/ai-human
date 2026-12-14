@@ -18,12 +18,14 @@ async function getCustomerId(req: NextApiRequest): Promise<string | null> {
   const { data, error } = await supabase.auth.getUser(token);
   if (error || !data?.user?.email) return null;
 
-  const { data: customer } = await supabase
+   const loginEmail = String(data.user.email).trim();
+  const { data: rows } = await supabase
     .from('customers')
     .select('id')
-    .eq('email', data.user.email)
-    .single();
-  return customer?.id || null;
+    .or(`email.eq.${loginEmail},status_email.eq.${loginEmail}`)
+    .limit(2);
+  if (!rows || rows.length !== 1) return null;
+  return rows[0].id || null;
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
