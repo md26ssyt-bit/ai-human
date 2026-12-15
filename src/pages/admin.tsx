@@ -106,6 +106,24 @@ export default function Admin() {
     });
     fetchCustomers();
   };
+const createStatusAccount = async (customerId: string) => {
+  const se = window.prompt('状態入力用のメールアドレス');
+  if (!se) return;
+  const sp = window.prompt('状態入力用のパスワード（8文字以上）');
+  if (!sp) return;
+  const r = await fetch('/api/admin-customers', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+    body: JSON.stringify({ id: customerId, status_email: se, status_password: sp }),
+  });
+  if (r.ok) {
+    alert('状態用アカウントを作成しました');
+    fetchCustomers();
+  } else {
+    const j = await r.json().catch(() => ({}));
+    alert('作成に失敗しました: ' + (j.error || r.status));
+  }
+};
 const updateCustomer = async () => {
   if (!editingCustomer) return;
    await fetch('/api/admin-customers', {
@@ -285,6 +303,7 @@ const sendInvoice = async () => {
           <button onClick={() => setEditingCustomer(customer)} style={{ padding: "4px 8px", background: "blue", color: "white", cursor: "pointer", marginRight: "4px" }}>
             編集
           </button>
+          <button onClick={() => createStatusAccount(customer.id)} style={{ padding: "4px 8px", background: "#2563eb", color: "white", cursor: "pointer", marginRight: "4px" }}>状態用アカウント</button>
           <button onClick={() => deleteCustomer(customer.id, customer.email)} style={{ padding: "4px 8px", background: "red", color: "white", cursor: "pointer" }}>
             削除
           </button>

@@ -81,6 +81,47 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).json({ success: true });
   }
 
+    if (req.method === 'PATCH') {
+    const b = req.body || {};
+    const id = b.id;
+    const statusEmail = String(b.status_email || '').trim();
+    const statusPassword = String(b.status_password || '');
+    if (!id || !statusEmail || !statusPassword) {
+      return res.status(400).json({ error: 'id, status_email, status_password required' });
+    }
+    if (statusPassword.length < 8) {
+      return res.status(400).json({ error: 'password too short' });
+    }
+
+    const { data: dup } = await supabase
+      .from('customers')
+      .select('id')
+      .or(`email.eq.${statusEmail},status_email.eq.${statusEmail}`)
+      .limit(1);
+    if (dup && dup.length > 0) {
+      return res.status(400).json({ error: 'email already used' });
+    }
+
+    const { data: created, error: createErr } = await supabase.auth.admin.createUser({
+      email: statusEmail,
+      password: statusPassword,
+      email_confirm: true,
+    });
+    if (createErr || !created?.user) {
+      return res.status(400).json({ error: createErr?.message || 'createUser failed' });
+    }
+
+    const { error: updErr } = await supabase
+      .from('customers')
+      .update({ status_email: statusEmail })
+      .eq('id', id);
+    if (updErr) {
+      await supabase.auth.admin.deleteUser(created.user.id);
+      return res.status(500).json({ error: updErr.message });
+    }
+    return res.status(200).json({ success: true });
+  }
+
   if (req.method === 'DELETE') {
     const { id } = req.body || {};
     if (!id) return res.status(400).json({ error: 'id required' });
