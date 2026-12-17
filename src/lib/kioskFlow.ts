@@ -9,8 +9,8 @@ function parseStaff(staffInfo: string) {
   return (staffInfo || '')
     .split(',')
     .map((s) => {
-     const [name, , phone, avail] = s.split(':');
-     return { name: (name || '').trim(), phone: (phone || '').trim(), away: (avail || '').trim() === 'away' };
+    const [name, , phone, avail, mt, note] = s.split(':');
+     return { name: (name || '').trim(), phone: (phone || '').trim(), away: (avail || '').trim() === 'away', meeting: (mt || '').trim() === 'meeting', note: (note || '').trim() };
     })
     .filter((s) => s.name);
 }
@@ -51,6 +51,10 @@ export function kioskFlowReply(message: string, history: unknown, staffInfo: str
     const who = name ? (company ? `${company}の${name}` : name) : company || 'お名前未確認';
     const spoken = name ? `${who}様ですね。` : '承知いたしました。';
     const call = (target.phone && !target.away) ? `[CALL:${target.name}:${target.phone}]` : '';
+       if (target.meeting) {
+      const noteText = target.note ? `（${target.note}）` : '';
+      return `${spoken}${target.name}様はただいま会議中です${noteText}。お越しになったことは担当者へお伝えしますので、ご安心ください。[NOTIFY:${target.name}:${who}:会議中のためご伝言]${tag}`;
+    }
     if (target.away) {
       return `${spoken}${target.name}様はただいま席を外しております。お越しになったことは担当者へお伝えしますので、ご安心ください。[NOTIFY:${target.name}:${who}:不在のためご伝言]${tag}`;
     }

@@ -457,11 +457,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
            if (customerId) {
        const { data: staffData } = await supabaseAdmin
           .from('staff')
-          .select('name, email, phone, status, weekly_hours')
+          .select('name, email, phone, status, status_note, weekly_hours')
           .eq('customer_id', customerId);
                 if (staffData && staffData.length > 0) {
           staffInfo = staffData.map((s: any) => `${s.name}:${s.email}:${s.phone || ''}`).join(',');
-          staffFlowInfo = staffData.map((s: any) => `${s.name}:${s.email}:${s.phone || ''}:${staffAvailability(s)}`).join(',');
+                    staffFlowInfo = staffData.map((s: any) => `${s.name}:${s.email}:${s.phone || ''}:${staffAvailability(s)}:${s.status === 'meeting' ? 'meeting' : 'none'}:${String(s.status_note || '').replace(/[,:\[\]\r\n]/g, ' ').slice(0, 60)}`).join(',');
         }
       }
     }
