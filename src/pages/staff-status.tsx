@@ -134,7 +134,7 @@ export default function StaffStatus() {
       {list.map((s) => (
         <div key={s.id} style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, marginBottom: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <strong style={{ fontSize: 18 }}>{s.name}</strong>
+            <span><strong style={{ fontSize: 18 }}>{s.name}</strong><span style={{ marginLeft: 8, fontWeight: "bold", fontSize: 14, color: (STATUS_LABELS.find((x) => x.value === s.status) || STATUS_LABELS[0]).color }}>{(STATUS_LABELS.find((x) => x.value === s.status) || STATUS_LABELS[0]).label}</span>{s.status_note ? <span style={{ marginLeft: 6, fontSize: 13, color: "#555" }}>（{s.status_note}）</span> : null}</span>
             <button
               onClick={() => remove(s)}
               style={{ background: "none", border: "none", color: "#dc2626", fontSize: 14, cursor: "pointer" }}
@@ -171,7 +171,11 @@ export default function StaffStatus() {
             maxLength={100}
             style={{ width: "100%", boxSizing: "border-box", padding: 10, fontSize: 16, borderRadius: 8, border: "1px solid #ccc" }}
           />
-        </div>
+           <button
+            onClick={() => update(s.id, s.status)}
+            style={{ width: "100%", marginTop: 8, padding: 12, fontSize: 15, fontWeight: "bold", borderRadius: 8, border: "1px solid #2563eb", background: "#fff", color: "#2563eb", cursor: "pointer" }}
+             >メモを保存</button>
+          </div>
       ))}
 
       <div style={{ borderTop: "1px solid #ddd", marginTop: 24, paddingTop: 16 }}>
