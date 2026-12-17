@@ -191,6 +191,7 @@ page.drawText('カードでお支払いはこちらから：', { x: 50, y: y - 2
     Subtype: 'Link',
     Rect: [50, linkY - 4, 50 + linkWidth, linkY + 12],
     Border: [0, 0, 0],
+    H: 'N',
     A: { Type: 'Action', S: 'URI', URI: PDFString.of(paymentLink.url) },
   });
   page.node.addAnnot(pdfDoc.context.register(linkAnnot));
