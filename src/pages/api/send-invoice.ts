@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import * as fontkit from '@pdf-lib/fontkit';
 import nodemailer from 'nodemailer';
+import QRCode from 'qrcode';
 import fs from 'fs';
 import path from 'path';
 
@@ -184,8 +185,12 @@ page.drawText('カードでお支払いはこちらから：', { x: 50, y: y - 2
  const linkText = 'カード決済は下の緑の部分をクリックしてください';
   page.drawText('（ダウンロードして開くと表示されます）', { x: 50, y: y - 242 - 16, size: 9, font, color: rgb(0.4, 0.4, 0.4) });
   const linkY = y - 242;
-  page.drawText(linkText, { x: 50, y: linkY, size: 12, font, color: rgb(0, 0, 0.8) });
+  page.drawText(linkText, { x: 50, y: linkY, size: 11, font, color: rgb(0, 0, 0.8) });
   page.drawText(paymentLink.url, { x: 50, y: linkY - 36, size: 9, font: englishFont, color: rgb(0, 0, 0.8) });
+   const qrDataUrl = await QRCode.toDataURL(paymentLink.url, { margin: 1, width: 240 });
+  const qrImage = await pdfDoc.embedPng(qrDataUrl);
+  page.drawImage(qrImage, { x: width - 50 - 90, y: y - 250, width: 90, height: 90 });
+  page.drawText('スマホで読み取り', { x: width - 50 - 90, y: y - 262, size: 8, font, color: rgb(0.4, 0.4, 0.4) }); 
 // 振込先
   page.drawLine({
     start: { x: 50, y: y - 100 },
