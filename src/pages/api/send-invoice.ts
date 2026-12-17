@@ -189,10 +189,10 @@ page.drawText(paymentLink.url, { x: 50, y: y - 238, size: 9, font: englishFont, 
     thickness: 1, color: rgb(0.8, 0.8, 0.8)
   });
   page.drawText('【振込先】', { x: 50, y: y - 120, size: 12, font });
-  page.drawText('ゆうちょ銀行', { x: 50, y: y - 140, size: 11, font });
-  page.drawText('店番号：後日記入', { x: 50, y: y - 158, size: 11, font });
-  page.drawText('口座番号：後日記入', { x: 50, y: y - 176, size: 11, font });
-  page.drawText('口座名義：ADIKIO Technologies 坂内宏之', { x: 50, y: y - 194, size: 11, font });
+   const bankLines = (process.env.BANK_INFO || '').split('|').map((s) => s.trim()).filter(Boolean).slice(0, 4);
+  bankLines.forEach((line, i) => {
+    page.drawText(line, { x: 50, y: y - 140 - i * 18, size: 11, font });
+  });
 
   const pdfBytes = await pdfDoc.save();
 
