@@ -181,10 +181,11 @@ const paymentLink = await stripe.paymentLinks.create({
   page.drawText(`¥${totalWithTax.toLocaleString()}`, { x: 460, y: y - 75, size: 12, font });
   // 決済リンクをPDFに追加
 page.drawText('カードでお支払いはこちらから：', { x: 50, y: y - 220, size: 11, font });
-  const linkText = 'カード決済は下のURLから';
+ const linkText = 'カード決済は下の緑の部分をクリックしてください';
+  page.drawText('（ダウンロードして開くと表示されます）', { x: 50, y: y - 242 - 16, size: 9, font, color: rgb(0.4, 0.4, 0.4) });
   const linkY = y - 242;
   page.drawText(linkText, { x: 50, y: linkY, size: 12, font, color: rgb(0, 0, 0.8) });
-  page.drawText(paymentLink.url, { x: 50, y: linkY - 18, size: 9, font: englishFont, color: rgb(0, 0, 0.8) });
+  page.drawText(paymentLink.url, { x: 50, y: linkY - 36, size: 9, font: englishFont, color: rgb(0, 0, 0.8) });
 // 振込先
   page.drawLine({
     start: { x: 50, y: y - 100 },
