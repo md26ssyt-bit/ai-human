@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@supabase/supabase-js';
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { PDFDocument, PDFString, rgb, StandardFonts } from 'pdf-lib';
 import * as fontkit from '@pdf-lib/fontkit';
 import nodemailer from 'nodemailer';
 import fs from 'fs';
@@ -181,7 +181,20 @@ const paymentLink = await stripe.paymentLinks.create({
   page.drawText(`¥${totalWithTax.toLocaleString()}`, { x: 460, y: y - 75, size: 12, font });
   // 決済リンクをPDFに追加
 page.drawText('カードでお支払いはこちらから：', { x: 50, y: y - 220, size: 11, font });
-page.drawText(paymentLink.url, { x: 50, y: y - 238, size: 9, font: englishFont, color: rgb(0, 0, 0.8) });
+  const linkText = 'カード決済はこちら（クリック）';
+  const linkY = y - 242;
+  page.drawText(linkText, { x: 50, y: linkY, size: 12, font, color: rgb(0, 0, 0.8) });
+  const linkWidth = font.widthOfTextAtSize(linkText, 12);
+  page.drawLine({ start: { x: 50, y: linkY - 2 }, end: { x: 50 + linkWidth, y: linkY - 2 }, thickness: 0.8, color: rgb(0, 0, 0.8) });
+  const linkAnnot = pdfDoc.context.obj({
+    Type: 'Annot',
+    Subtype: 'Link',
+    Rect: [50, linkY - 4, 50 + linkWidth, linkY + 12],
+    Border: [0, 0, 0],
+    A: { Type: 'Action', S: 'URI', URI: PDFString.of(paymentLink.url) },
+  });
+  page.node.addAnnot(pdfDoc.context.register(linkAnnot));
+  page.drawText(paymentLink.url, { x: 50, y: linkY - 18, size: 7, font: englishFont, color: rgb(0.4, 0.4, 0.4) });
 // 振込先
   page.drawLine({
     start: { x: 50, y: y - 100 },
