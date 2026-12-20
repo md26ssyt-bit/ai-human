@@ -461,7 +461,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           .eq('customer_id', customerId);
                 if (staffData && staffData.length > 0) {
           staffInfo = staffData.map((s: any) => `${s.name}:${s.email}:${s.phone || ''}`).join(',');
-                    staffFlowInfo = staffData.map((s: any) => `${s.name}:${s.email}:${s.phone || ''}:${staffAvailability(s)}:${s.status === 'meeting' ? 'meeting' : 'none'}:${String(s.status_note || '').replace(/[,:\[\]\r\n]/g, ' ').slice(0, 60)}`).join(',');
+          staffFlowInfo = staffData.map((s: any) => `${s.name}:${s.email}:${s.phone || ''}:${staffAvailability(s)}:${s.status === 'meeting' ? 'meeting' : 'none'}:${String(s.status_note || '').replace(/[,:\[\]\r\n]/g, ' ').slice(0, 60)}`).join(',');
         }
       }
     }
@@ -530,7 +530,20 @@ console.log("rawText:", rawText);
   console.error('通知エラー:', e);
       }
     }
- 
+     try {
+      if (customerId) {
+        const { data: billCust } = await supabaseAdmin
+          .from('customers')
+          .select('billing_exempt')
+          .eq('id', customerId)
+          .single();
+        if (billCust && !billCust.billing_exempt) {
+          await supabaseAdmin.rpc('increment_usage', { p_customer_id: customerId });
+        }
+      }
+    } catch (e) {
+      console.error('usage count error');
+    }
     return res.status(200).json({ reply });
   } catch (error) {
     console.error('APIエラー:', error);
