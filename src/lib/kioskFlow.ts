@@ -53,12 +53,12 @@ export function kioskFlowReply(message: string, history: unknown, staffInfo: str
     const call = (target.phone && !target.away) ? `[CALL:${target.name}:${target.phone}]` : '';
        if (target.meeting) {
       const noteText = target.note ? `（${target.note}）` : '';
-      return `${spoken}${target.name}様はただいま会議中です${noteText}。お越しになったことは担当者へお伝えしますので、ご安心ください。[NOTIFY:${target.name}:${who}:会議中のためご伝言]${tag}`;
+      return `${spoken}${target.name}はただいま会議中です${noteText}。お越しになったことは担当者へお伝えしますので、ご安心ください。[NOTIFY:${target.name}:${who}:会議中のためご伝言]${tag}`;
     }
     if (target.away) {
-      return `${spoken}${target.name}様はただいま席を外しております。お越しになったことは担当者へお伝えしますので、ご安心ください。[NOTIFY:${target.name}:${who}:不在のためご伝言]${tag}`;
+      return `${spoken}${target.name}はただいま席を外しております。お越しになったことは担当者へお伝えしますので、ご安心ください。[NOTIFY:${target.name}:${who}:不在のためご伝言]${tag}`;
     }
-    return `${spoken}${target.name}様をお呼びしますので、少々お待ちください。[NOTIFY:${target.name}:${who}:来訪のご連絡]${call}${tag}`;
+    return `${spoken}${target.name}をお呼びしますので、少々お待ちください。[NOTIFY:${target.name}:${who}:来訪のご連絡]${call}${tag}`;
   }
 
   // 担当者名を答えてもらった直後

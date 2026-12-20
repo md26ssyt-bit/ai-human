@@ -634,6 +634,10 @@ useEffect(() => {
 useEffect(() => {
   if (isPersonDetected && greeting && !hasGreetedRef.current) {
     hasGreetedRef.current = true;
+    supabase.auth.getSession().then(({ data }) => {
+    const t = data.session?.access_token;
+    if (t) fetch('/api/count-greeting', { method: 'POST', headers: { Authorization: `Bearer ${t}` } }).catch(() => {});
+  });
     console.log("挨拶発動:", greeting);
     isSpeakingRef.current = false;
     setTimeout(() => {
