@@ -756,6 +756,7 @@ return (
       {/* ログアウトボタン */}
       <button
         onClick={async () => {
+          try { const { data: sess } = await supabase.auth.getSession(); const em = sess.session?.user?.email; if (em) await supabase.from('customers').update({ session_updated_at: null, session_id: null }).eq('email', em); } catch (e) {}
           await supabase.auth.signOut();
           router.push("/login");
         }}
