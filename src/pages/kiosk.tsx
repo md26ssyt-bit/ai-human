@@ -756,7 +756,7 @@ return (
       {/* ログアウトボタン */}
       <button
         onClick={async () => {
-          try { const { data: sess } = await supabase.auth.getSession(); const em = sess.session?.user?.email; if (em) await supabase.from('customers').update({ session_updated_at: null, session_id: null }).eq('email', em); } catch (e) {}
+          try { const { data: sess } = await supabase.auth.getSession(); const em = sess.session?.user?.email; const r = em ? await supabase.from('customers').update({ session_updated_at: null, session_id: null }, { count: 'exact' }).eq('email', em) : null; console.log('logout clear:', em ? 'email有' : 'email無', r ? r.error?.message || 'ok' : '-', 'rows:', r ? r.count : '-'); } catch (e) { console.log('logout clear error'); }
           await supabase.auth.signOut();
           router.push("/login");
         }}
