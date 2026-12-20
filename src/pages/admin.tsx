@@ -169,6 +169,26 @@ const updateCustomer = async () => {
     });
     if (selectedCustomerId) fetchStaff(selectedCustomerId);
   };
+const addUsageItem = async () => {
+  if (!invoiceCustomerId) return alert("会社を選んでください");
+  if (!issueDate) return alert("先に発行日を入れてください（対象月は、発行日の前の月です）");
+  const d = new Date(issueDate + "T00:00:00");
+  d.setDate(1);
+  d.setMonth(d.getMonth() - 1);
+  const y = d.getFullYear();
+  const m = d.getMonth() + 1;
+  const ym = `${y}-${String(m).padStart(2, "0")}`;
+  const last = new Date(y, m, 0).getDate();
+  const res = await fetch(`/api/admin-usage?customer_id=${invoiceCustomerId}&ym=${ym}`, { headers: await authHeaders() });
+  if (!res.ok) return alert("件数の取得に失敗しました");
+  const j = await res.json();
+  const cnt = Number(j.cnt) || 0;
+  const units = Math.max(1, Math.ceil(cnt / 1000));
+  const name = `従量分 対応数${cnt.toLocaleString()}件（${m}/1〜${m}/${last}）`;
+  const row = { name, quantity: units, price: 10000 };
+  const blank = invoiceItems.length === 1 && !invoiceItems[0].name && invoiceItems[0].price === 0;
+  setInvoiceItems(blank ? [row] : [...invoiceItems, row]);
+};  
 const sendInvoice = async () => {
   if (!invoiceCustomerId) return alert("会社を選んでください");
   const customer = customers.find(c => c.id === invoiceCustomerId);
@@ -435,7 +455,7 @@ const sendInvoice = async () => {
     </div>
   ))}
 
-  <button
+    <button onClick={addUsageItem} style={{ padding: "8px 12px", marginRight: "8px", background: "#16a34a", color: "white", cursor: "pointer" }}>従量分を自動入力（対象月：発行日の前月）</button>  <button
     onClick={() => setInvoiceItems([...invoiceItems, { name: "", quantity: 1, price: 0 }])}
     style={{ padding: "8px", background: "#555", color: "white", cursor: "pointer" }}
   >
