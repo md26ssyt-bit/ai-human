@@ -32,5 +32,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     .limit(1);
   if (kioskRows && kioskRows.length > 0) return res.status(200).json({ role: 'kiosk' });
 
+  // 管理者（ADMIN_EMAILS）は、会社の行が無くても通す
+  const admins = (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (admins.includes(loginEmail.toLowerCase())) return res.status(200).json({ role: 'admin' });
+
   return res.status(200).json({ role: 'none' });
 }

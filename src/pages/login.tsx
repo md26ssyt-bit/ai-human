@@ -27,7 +27,11 @@ export default function Login() {
       router.push("/staff-status");
       return;
     }
-
+    if (roleJson.role === 'none') {
+      await supabase.auth.signOut();
+      setError("このアカウントは、受付用ではありません");
+      return;
+    }
     // ログイン後（認証済み）に、他の端末の使用状況を確認する
     const { data: existingCustomer } = await supabase
       .from('customers')
