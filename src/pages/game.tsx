@@ -429,6 +429,7 @@ export default function Game() {
           <p>{t.ageIntro}</p>
           <p className="small">{t.ageNote}</p>
           <button className="btn" onClick={() => setStage("role")}>{t.ageButton}</button>
+          <RankBoard lang={lang} />
           <p className="small"><a href="/room">{t.backTop}</a></p>
         </div>
       )}
@@ -588,7 +589,7 @@ export default function Game() {
           <p>{t.clearedCount}　<b>{resp.final.cleared}</b></p>
           <p className="score">{resp.final.total.toLocaleString()} {t.points}</p>
           <button className="btn" onClick={() => setStage("role")}>{t.again}</button>
-          <p className="small">{t.rankLater}</p>
+          <RankBoard lang={lang} />
         </div>
       )}
 
@@ -685,6 +686,77 @@ function Bar(props: { label: string; v: number; mark?: number; color: string; sh
           <div style={{ position: "absolute", left: `${props.mark}%`, top: -4, width: 2, height: 22, background: "#ffe08a" }} />
         )}
       </div>
+    </div>
+  );
+}
+
+// ランク表の文字（5言語）
+const RANK_TXT: Record<string, {
+  title: string; week: string; all: string; weekNote: string; empty: string; loading: string; fail: string;
+  pts: string; myRank: (n: number) => string;
+}> = {
+  ja: { title: "ランキング", week: "今週", all: "全期間", weekNote: "毎週月曜0時（日本時間）に切り替わります", empty: "まだ記録がありません", loading: "読み込み中…", fail: "ランキングを読み込めませんでした", pts: "点", myRank: (n) => `あなたの順位：${n}位` },
+  en: { title: "Ranking", week: "This week", all: "All time", weekNote: "Resets every Monday 0:00 (Japan time)", empty: "No records yet", loading: "Loading…", fail: "Could not load the ranking", pts: "pts", myRank: (n) => `Your rank: #${n}` },
+  zh: { title: "排行榜", week: "本周", all: "总榜", weekNote: "每周一0点（日本时间）重置", empty: "暂无记录", loading: "加载中…", fail: "无法加载排行榜", pts: "分", myRank: (n) => `你的排名：第${n}名` },
+  id: { title: "Peringkat", week: "Minggu ini", all: "Sepanjang masa", weekNote: "Diatur ulang setiap Senin pukul 0:00 (waktu Jepang)", empty: "Belum ada catatan", loading: "Memuat…", fail: "Tidak dapat memuat peringkat", pts: "poin", myRank: (n) => `Peringkatmu: #${n}` },
+  es: { title: "Ranking", week: "Esta semana", all: "Histórico", weekNote: "Se reinicia cada lunes a las 0:00 (hora de Japón)", empty: "Aún no hay registros", loading: "Cargando…", fail: "No se pudo cargar el ranking", pts: "pts", myRank: (n) => `Tu posición: n.º ${n}` },
+};
+
+type RankRow = { rank: number; nickname: string; country: string; score: number; cleared: number; me: boolean };
+type RankSet = { top: RankRow[]; myRank: number | null };
+
+// ランク表（今週と全期間の切り替え）。ログインの記録を付けて、サーバーから取る
+function RankBoard(props: { lang: string }) {
+  const rt = RANK_TXT[props.lang] || RANK_TXT.en;
+  const [tab, setTab] = useState<"week" | "all">("week");
+  const [data, setData] = useState<{ week: RankSet; all: RankSet } | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const { data: s } = await supabase.auth.getSession();
+        const tk = s.session?.access_token || "";
+        const res = await fetch("/api/game/ranking", { headers: tk ? { Authorization: `Bearer ${tk}` } : {} });
+        if (!res.ok) { setFailed(true); return; }
+        setData(await res.json());
+      } catch {
+        setFailed(true);
+      }
+    };
+    load();
+  }, []);
+
+  const tabStyle = (on: boolean) => ({
+    flex: 1, padding: "8px 6px", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 999,
+    background: on ? "#7c4dff" : "transparent", color: on ? "#fff" : "#cfc9df", fontWeight: 700, fontSize: 14, cursor: "pointer",
+  } as const);
+
+  const set = data ? data[tab] : null;
+
+  return (
+    <div style={{ marginTop: 24, textAlign: "left" }}>
+      <h2 style={{ textAlign: "center" }}>{rt.title}</h2>
+      <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+        <button style={tabStyle(tab === "week")} onClick={() => setTab("week")}>{rt.week}</button>
+        <button style={tabStyle(tab === "all")} onClick={() => setTab("all")}>{rt.all}</button>
+      </div>
+      {tab === "week" && <p style={{ fontSize: 12, color: "#a79fc0", margin: "0 0 8px", textAlign: "center" }}>{rt.weekNote}</p>}
+      {failed && <p style={{ color: "#ff9a9a", fontSize: 14, textAlign: "center" }}>{rt.fail}</p>}
+      {!failed && !set && <p style={{ fontSize: 14, textAlign: "center" }}>{rt.loading}</p>}
+      {set && set.top.length === 0 && <p style={{ fontSize: 14, textAlign: "center" }}>{rt.empty}</p>}
+      {set && set.top.map((r) => (
+        <div key={r.rank} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", marginBottom: 4, borderRadius: 10,
+          background: r.me ? "rgba(124,77,255,0.35)" : "rgba(255,255,255,0.07)", color: "#fff", fontSize: 15 }}>
+          <span style={{ width: 28, fontWeight: 700, color: r.rank <= 3 ? "#ffd76a" : "#fff" }}>{r.rank}</span>
+          <span style={{ width: 30 }}>{r.country ? flagOf(r.country) : ""}</span>
+          <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.nickname}</span>
+          <span style={{ fontWeight: 700, color: "#ffd76a" }}>{r.score.toLocaleString()} {rt.pts}</span>
+        </div>
+      ))}
+      {set && set.myRank !== null && !set.top.some((r) => r.me) && (
+        <p style={{ textAlign: "center", fontWeight: 700, color: "#ffe08a" }}>{rt.myRank(set.myRank)}</p>
+      )}
     </div>
   );
 }
