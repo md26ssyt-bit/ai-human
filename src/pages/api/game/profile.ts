@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getPaidPlayer } from '@/lib/gameAuth';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { checkNickname } from '@/lib/nicknameFilter';
 
 // 国コードは、大文字2文字（JP、US など）
 const COUNTRY_RE = /^[A-Z]{2}$/;
@@ -34,6 +35,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: 'invalid_nickname' });
       }
       if (!COUNTRY_RE.test(country)) {
+        if (checkNickname(nickname)) {
+        return res.status(400).json({ error: 'nickname_banned' });
+      }
         return res.status(400).json({ error: 'invalid_country' });
       }
       const { error } = await admin.from('game_profiles').upsert(

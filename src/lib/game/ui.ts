@@ -51,7 +51,7 @@ export const UI: Record<UiLang, UiText> = {
   ja: {
     title: '恋愛ランゲーム（試作）',
     ageIntro: 'このゲームは、18歳以上の方向けの、フィクションです。性的な内容は含みません。',
-    ageNote: '試作版のため、ランキングやギフトは、まだありません。',
+    ageNote: '毎週月曜0時（日本時間）にランキングが切り替わります。',
     ageButton: '18歳以上です',
     backTop: '← トップへ',
     roleTitle: 'どちらの役で遊びますか？',
@@ -93,7 +93,7 @@ export const UI: Record<UiLang, UiText> = {
   en: {
     title: 'Romance Run Game (Prototype)',
     ageIntro: 'This game is a work of fiction for ages 18 and over. It contains no sexual content.',
-    ageNote: 'This is a prototype. Rankings and gifts are not available yet.',
+    ageNote: 'Rankings reset every Monday at 0:00 (Japan time).',
     ageButton: "I'm 18 or older",
     backTop: '← Back to top',
     roleTitle: 'Which role will you play?',
@@ -135,7 +135,7 @@ export const UI: Record<UiLang, UiText> = {
   zh: {
     title: '恋爱闯关游戏（试玩版）',
     ageIntro: '本游戏为面向18岁以上玩家的虚构作品，不含性相关内容。',
-    ageNote: '这是试玩版，排行榜和礼物功能暂未开放。',
+    ageNote: '排行榜每周一0点（日本时间）重置。',
     ageButton: '我已满18岁',
     backTop: '← 返回首页',
     roleTitle: '你想扮演哪个角色？',
@@ -177,7 +177,7 @@ export const UI: Record<UiLang, UiText> = {
   id: {
     title: 'Game Romansa Berantai (Prototipe)',
     ageIntro: 'Game ini adalah karya fiksi untuk usia 18 tahun ke atas. Tidak ada konten seksual.',
-    ageNote: 'Ini versi prototipe. Peringkat dan hadiah belum tersedia.',
+    ageNote: 'Peringkat diatur ulang setiap Senin pukul 0:00 (waktu Jepang).',
     ageButton: 'Saya berusia 18 tahun ke atas',
     backTop: '← Kembali ke beranda',
     roleTitle: 'Mau memainkan peran yang mana?',
@@ -219,7 +219,7 @@ export const UI: Record<UiLang, UiText> = {
   es: {
     title: 'Juego de Romance en Racha (Prototipo)',
     ageIntro: 'Este juego es una obra de ficción para mayores de 18 años. No contiene contenido sexual.',
-    ageNote: 'Es un prototipo. Aún no hay clasificaciones ni regalos.',
+    ageNote: 'El ranking se reinicia cada lunes a las 0:00 (hora de Japón).',
     ageButton: 'Tengo 18 años o más',
     backTop: '← Volver al inicio',
     roleTitle: '¿Qué papel quieres jugar?',

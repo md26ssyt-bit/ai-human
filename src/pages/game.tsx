@@ -15,7 +15,7 @@ const GameStage = dynamic(() => import("../components/GameStage"), {
 const AUTH_TXT: Record<string, {
   loginTitle: string; email: string; password: string; login: string; loginFail: string;
   notPaid: string; goRoom: string; profileTitle: string; nickname: string; nicknameNote: string;
-  country: string; save: string; taken: string; invalidNick: string; logout: string; saveFail: string;
+  country: string; save: string; taken: string; invalidNick: string; logout: string; saveFail: string; banned: string;
 }> = {
   ja: {
     loginTitle: "ログイン", email: "メールアドレス", password: "パスワード", login: "ログイン",
@@ -24,7 +24,7 @@ const AUTH_TXT: Record<string, {
     profileTitle: "ニックネームと国を選んでください", nickname: "ニックネーム（2〜16文字）",
     nicknameNote: "ランキングに表示されます。本名やメールアドレスは使わないでください。",
     country: "国", save: "決定", taken: "そのニックネームは、すでに使われています",
-    invalidNick: "2〜16文字で入力してください", logout: "ログアウト", saveFail: "保存できませんでした。もう一度お試しください",
+    invalidNick: "2〜16文字で入力してください", logout: "ログアウト", saveFail: "保存できませんでした。もう一度お試しください", banned: "このニックネームは使えません。別の名前にしてください",
   },
   en: {
     loginTitle: "Log in", email: "Email", password: "Password", login: "Log in",
@@ -33,7 +33,7 @@ const AUTH_TXT: Record<string, {
     profileTitle: "Choose your nickname and country", nickname: "Nickname (2-16 characters)",
     nicknameNote: "Shown on the ranking. Please do not use your real name or email address.",
     country: "Country", save: "Save", taken: "That nickname is already taken",
-    invalidNick: "Please enter 2-16 characters", logout: "Log out", saveFail: "Could not save. Please try again",
+    invalidNick: "Please enter 2-16 characters", logout: "Log out", saveFail: "Could not save. Please try again", banned: "That nickname can't be used. Please choose another",
   },
   zh: {
     loginTitle: "登录", email: "邮箱", password: "密码", login: "登录",
@@ -42,7 +42,7 @@ const AUTH_TXT: Record<string, {
     profileTitle: "请选择昵称和国家", nickname: "昵称（2-16个字符）",
     nicknameNote: "将显示在排行榜上。请勿使用真实姓名或邮箱。",
     country: "国家", save: "确定", taken: "该昵称已被使用",
-    invalidNick: "请输入2-16个字符", logout: "退出登录", saveFail: "保存失败，请重试",
+    invalidNick: "请输入2-16个字符", logout: "退出登录", saveFail: "保存失败，请重试", banned: "该昵称无法使用，请换一个",
   },
   id: {
     loginTitle: "Masuk", email: "Email", password: "Kata sandi", login: "Masuk",
@@ -51,7 +51,7 @@ const AUTH_TXT: Record<string, {
     profileTitle: "Pilih nama panggilan dan negara", nickname: "Nama panggilan (2-16 karakter)",
     nicknameNote: "Akan tampil di peringkat. Jangan gunakan nama asli atau alamat email.",
     country: "Negara", save: "Simpan", taken: "Nama panggilan itu sudah dipakai",
-    invalidNick: "Masukkan 2-16 karakter", logout: "Keluar", saveFail: "Gagal menyimpan. Silakan coba lagi",
+    invalidNick: "Masukkan 2-16 karakter", logout: "Keluar", saveFail: "Gagal menyimpan. Silakan coba lagi", banned: "Nama panggilan itu tidak dapat digunakan. Pilih yang lain",
   },
   es: {
     loginTitle: "Iniciar sesión", email: "Correo electrónico", password: "Contraseña", login: "Iniciar sesión",
@@ -60,7 +60,7 @@ const AUTH_TXT: Record<string, {
     profileTitle: "Elige tu apodo y tu país", nickname: "Apodo (2-16 caracteres)",
     nicknameNote: "Se mostrará en el ranking. No uses tu nombre real ni tu correo.",
     country: "País", save: "Guardar", taken: "Ese apodo ya está en uso",
-    invalidNick: "Escribe de 2 a 16 caracteres", logout: "Cerrar sesión", saveFail: "No se pudo guardar. Inténtalo de nuevo",
+    invalidNick: "Escribe de 2 a 16 caracteres", logout: "Cerrar sesión", saveFail: "No se pudo guardar. Inténtalo de nuevo", banned: "Ese apodo no se puede usar. Elige otro",
   },
 };
 
@@ -345,7 +345,7 @@ export default function Game() {
     const data = await res.json().catch(() => ({}));
     if (res.ok) setStage("age");
     else if (data.error === "nickname_taken") setAuthError(a.taken);
-    else if (data.error === "invalid_nickname") setAuthError(a.invalidNick);
+    else if (data.error === "nickname_banned") setAuthError(a.banned); else if (data.error === "invalid_nickname") setAuthError(a.invalidNick);
     else setAuthError(a.saveFail);
     setBusy(false);
   };
