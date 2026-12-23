@@ -357,7 +357,7 @@ export default function Game() {
     setStage("login");
   };
   const pct = (v: number) => Math.max(0, Math.min(100, v));
-  
+
   // 言語ボタンと音声ボタン
   const langBar = (
     <div className="langbar">
@@ -365,6 +365,7 @@ export default function Game() {
         <button key={l} className={`lang ${l === lang ? "on" : ""}`} onClick={() => setLang(l)}>{LANG_NAME[l]}</button>
       ))}
       <button className="lang snd" onClick={toggleSound}>{sound ? t.soundOn : t.soundOff}</button>
+       {stage !== "login" && <button className="lang" onClick={doLogout}>{a.logout}</button>} 
     </div>
   );
 
@@ -401,7 +402,7 @@ export default function Game() {
               <button className="btn" disabled={busy || !email || !password} onClick={doLogin}>{a.login}</button>
             </>
           )}
-          <p className="small"><a href="/">{t.backTop}</a></p>
+          <p className="small"><a href="/room">{t.backTop}</a></p>
         </div>
       )}
 
@@ -428,7 +429,7 @@ export default function Game() {
           <p>{t.ageIntro}</p>
           <p className="small">{t.ageNote}</p>
           <button className="btn" onClick={() => setStage("role")}>{t.ageButton}</button>
-          <p className="small"><a href="/">{t.backTop}</a></p>
+          <p className="small"><a href="/room">{t.backTop}</a></p>
         </div>
       )}
 
@@ -612,6 +613,7 @@ export default function Game() {
         .btn.alt { background: #3a6fd8; }
         .btn:disabled { opacity: 0.6; }
         .field { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; padding: 12px; border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; background: rgba(255,255,255,0.08); color: #f2efe6; font-size: 16px; }
+        .field option { color: #231c40; background: #f1eefc; }
         .hud { display: flex; gap: 8px; justify-content: space-between; margin-bottom: 14px; }
         .chip { flex: 1; text-align: center; padding: 8px 6px; border-radius: 999px; background: rgba(255,255,255,0.09); font-weight: 700; font-size: 14px; }
         .chip.gold { background: rgba(201,162,39,0.22); color: #ffe08a; }
