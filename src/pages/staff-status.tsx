@@ -120,6 +120,7 @@ export default function StaffStatus() {
 
   return (
     <div style={{ maxWidth: 560, margin: "0 auto", padding: "20px 16px 60px", fontFamily: "sans-serif" }}>
+    <div style={{ textAlign: "right", marginBottom: 8 }}><button onClick={async () => { await supabase.auth.signOut(); router.push("/login"); }} style={{ background: "none", border: "1px solid #999", borderRadius: 6, padding: "6px 12px", fontSize: 13, cursor: "pointer", color: "#555" }}>ログアウト</button></div>   
       <h1 style={{ fontSize: 22, marginBottom: 4 }}>担当者の状態</h1>
       <p style={{ color: "#555", fontSize: 14, marginTop: 0 }}>
         ボタンを押すと、すぐ受付に反映されます。一言メモは、先に入力してからボタンを押してください。
