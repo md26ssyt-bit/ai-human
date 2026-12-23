@@ -24,7 +24,9 @@ export default function StaffStatus() {
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [message, setMessage] = useState("");
-
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
   const authHeaders = async (): Promise<Record<string, string>> => {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token || "";
@@ -34,7 +36,7 @@ export default function StaffStatus() {
   const load = async () => {
     const res = await fetch("/api/my-staff", { headers: await authHeaders() });
     if (res.status === 401) {
-      router.push("/login");
+      setReady(false);
       return;
     }
     const json = await res.json().catch(() => ({}));
@@ -46,17 +48,36 @@ export default function StaffStatus() {
     setReady(true);
   };
 
+    const checkRole = async (): Promise<boolean> => {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token || "";
+    if (!token) return false;
+    const r = await fetch("/api/login-role", { headers: { Authorization: `Bearer ${token}` } });
+    const j = await r.json().catch(() => ({}));
+    if (j.role === "status") return true;
+    await supabase.auth.signOut();
+    setLoginError("状態用のアカウントでログインしてください");
+    return false;
+  };
+
   useEffect(() => {
     const init = async () => {
       const { data } = await supabase.auth.getSession();
-      if (!data.session) {
-        router.push("/login");
-        return;
-      }
-      load();
+      if (!data.session) return;
+      if (await checkRole()) load();
     };
     init();
   }, []);
+
+  const doLogin = async () => {
+    setLoginError("");
+    const { error } = await supabase.auth.signInWithPassword({ email: loginEmail.trim(), password: loginPassword });
+    if (error) {
+      setLoginError("メールアドレスまたはパスワードが違います");
+      return;
+    }
+    if (await checkRole()) load();
+  };
 
   const flash = (m: string) => {
     setMessage(m);
@@ -116,11 +137,38 @@ export default function StaffStatus() {
     }
   };
 
-  if (!ready) return null;
+    if (!ready) {
+    return (
+      <div style={{ maxWidth: 360, margin: "0 auto", padding: "60px 16px", fontFamily: "sans-serif" }}>
+        <h1 style={{ fontSize: 22, marginBottom: 16 }}>担当者の状態</h1>
+        <input
+          type="email"
+          value={loginEmail}
+          onChange={(e) => setLoginEmail(e.target.value)}
+          placeholder="メールアドレス"
+          style={{ width: "100%", boxSizing: "border-box", padding: 10, fontSize: 16, borderRadius: 8, border: "1px solid #ccc", marginBottom: 8 }}
+        />
+        <input
+          type="password"
+          value={loginPassword}
+          onChange={(e) => setLoginPassword(e.target.value)}
+          placeholder="パスワード"
+          style={{ width: "100%", boxSizing: "border-box", padding: 10, fontSize: 16, borderRadius: 8, border: "1px solid #ccc", marginBottom: 8 }}
+        />
+        {loginError && <div style={{ color: "#dc2626", fontSize: 14, marginBottom: 8 }}>{loginError}</div>}
+        <button
+          onClick={doLogin}
+          style={{ width: "100%", padding: 14, fontSize: 16, fontWeight: "bold", borderRadius: 10, border: "none", background: "#2563eb", color: "#fff", cursor: "pointer" }}
+        >
+          ログイン
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: 560, margin: "0 auto", padding: "20px 16px 60px", fontFamily: "sans-serif" }}>
-    <div style={{ textAlign: "right", marginBottom: 8 }}><button onClick={async () => { await supabase.auth.signOut(); router.push("/login"); }} style={{ background: "none", border: "1px solid #999", borderRadius: 6, padding: "6px 12px", fontSize: 13, cursor: "pointer", color: "#555" }}>ログアウト</button></div>   
+    <div style={{ textAlign: "right", marginBottom: 8 }}><button onClick={async () => { await supabase.auth.signOut(); setReady(false); setList([]); }} style={{ background: "none", border: "1px solid #999", borderRadius: 6, padding: "6px 12px", fontSize: 13, cursor: "pointer", color: "#555" }}>ログアウト</button></div>   
       <h1 style={{ fontSize: 22, marginBottom: 4 }}>担当者の状態</h1>
       <p style={{ color: "#555", fontSize: 14, marginTop: 0 }}>
         ボタンを押すと、すぐ受付に反映されます。一言メモは、先に入力してからボタンを押してください。
