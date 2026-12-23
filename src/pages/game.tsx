@@ -1,17 +1,88 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import dynamic from "next/dynamic";
 import { UI, UI_LANGS, LANG_NAME } from "@/lib/game/ui";
 import type { UiLang } from "@/lib/game/ui";
 import { UI_RPS, RPS_ICONS } from "@/lib/game/uiRps";
 import DuelPanel from "@/components/DuelPanel";
-
+import { supabase } from "@/lib/supabase";
 // 3Dの舞台は、ブラウザだけで動かす（サーバー側の描画では、使わない）
 const GameStage = dynamic(() => import("../components/GameStage"), {
   ssr: false,
   loading: () => <div style={{ height: 340 }} />,
 });
+// ログイン画面と、ニックネーム画面の文字（5言語）
+const AUTH_TXT: Record<string, {
+  loginTitle: string; email: string; password: string; login: string; loginFail: string;
+  notPaid: string; goRoom: string; profileTitle: string; nickname: string; nicknameNote: string;
+  country: string; save: string; taken: string; invalidNick: string; logout: string; saveFail: string;
+}> = {
+  ja: {
+    loginTitle: "ログイン", email: "メールアドレス", password: "パスワード", login: "ログイン",
+    loginFail: "メールアドレスまたはパスワードが違います",
+    notPaid: "このゲームは、プレミアムプランの会員だけが遊べます。", goRoom: "プレミアムプランのご案内へ",
+    profileTitle: "ニックネームと国を選んでください", nickname: "ニックネーム（2〜16文字）",
+    nicknameNote: "ランキングに表示されます。本名やメールアドレスは使わないでください。",
+    country: "国", save: "決定", taken: "そのニックネームは、すでに使われています",
+    invalidNick: "2〜16文字で入力してください", logout: "ログアウト", saveFail: "保存できませんでした。もう一度お試しください",
+  },
+  en: {
+    loginTitle: "Log in", email: "Email", password: "Password", login: "Log in",
+    loginFail: "Incorrect email or password",
+    notPaid: "This game is for Premium Plan members only.", goRoom: "About the Premium Plan",
+    profileTitle: "Choose your nickname and country", nickname: "Nickname (2-16 characters)",
+    nicknameNote: "Shown on the ranking. Please do not use your real name or email address.",
+    country: "Country", save: "Save", taken: "That nickname is already taken",
+    invalidNick: "Please enter 2-16 characters", logout: "Log out", saveFail: "Could not save. Please try again",
+  },
+  zh: {
+    loginTitle: "登录", email: "邮箱", password: "密码", login: "登录",
+    loginFail: "邮箱或密码不正确",
+    notPaid: "本游戏仅限高级会员游玩。", goRoom: "了解高级计划",
+    profileTitle: "请选择昵称和国家", nickname: "昵称（2-16个字符）",
+    nicknameNote: "将显示在排行榜上。请勿使用真实姓名或邮箱。",
+    country: "国家", save: "确定", taken: "该昵称已被使用",
+    invalidNick: "请输入2-16个字符", logout: "退出登录", saveFail: "保存失败，请重试",
+  },
+  id: {
+    loginTitle: "Masuk", email: "Email", password: "Kata sandi", login: "Masuk",
+    loginFail: "Email atau kata sandi salah",
+    notPaid: "Game ini hanya untuk anggota Paket Premium.", goRoom: "Tentang Paket Premium",
+    profileTitle: "Pilih nama panggilan dan negara", nickname: "Nama panggilan (2-16 karakter)",
+    nicknameNote: "Akan tampil di peringkat. Jangan gunakan nama asli atau alamat email.",
+    country: "Negara", save: "Simpan", taken: "Nama panggilan itu sudah dipakai",
+    invalidNick: "Masukkan 2-16 karakter", logout: "Keluar", saveFail: "Gagal menyimpan. Silakan coba lagi",
+  },
+  es: {
+    loginTitle: "Iniciar sesión", email: "Correo electrónico", password: "Contraseña", login: "Iniciar sesión",
+    loginFail: "Correo o contraseña incorrectos",
+    notPaid: "Este juego es solo para miembros del Plan Premium.", goRoom: "Sobre el Plan Premium",
+    profileTitle: "Elige tu apodo y tu país", nickname: "Apodo (2-16 caracteres)",
+    nicknameNote: "Se mostrará en el ranking. No uses tu nombre real ni tu correo.",
+    country: "País", save: "Guardar", taken: "Ese apodo ya está en uso",
+    invalidNick: "Escribe de 2 a 16 caracteres", logout: "Cerrar sesión", saveFail: "No se pudo guardar. Inténtalo de nuevo",
+  },
+};
 
+// 選べる国（国コード）。必要なら、あとで足せる
+const COUNTRY_CODES = [
+  "JP", "US", "GB", "CA", "AU", "NZ", "CN", "TW", "HK", "KR", "SG", "MY", "TH", "VN", "ID", "PH", "IN",
+  "FR", "DE", "IT", "ES", "PT", "NL", "BE", "CH", "AT", "SE", "NO", "DK", "FI", "IE", "PL", "CZ", "GR", "TR", "RU", "UA",
+  "MX", "BR", "AR", "CL", "CO", "PE", "AE", "SA", "IL", "EG", "ZA", "NG", "KE",
+];
+
+// 国コードから、国旗の絵文字を作る（Windows の Chrome では、旗でなく「JP」のような文字で出ることがある）
+const flagOf = (code: string) =>
+  String.fromCodePoint(...code.split("").map((c) => 0x1f1a5 + c.charCodeAt(0)));
+
+// 国名は、ブラウザの機能で、選んだ言語に訳して出す
+const countryName = (code: string, l: string) => {
+  try {
+    return new Intl.DisplayNames([l], { type: "region" }).of(code) || code;
+  } catch {
+    return code;
+  }
+};
 // 恋愛ランゲーム（試作）。ゲームの進行と点数の計算は、すべて、サーバー（/api/game/*）が行う。
 // この画面は、表示と、選択の送信、音声の再生だけを担当する。
 
@@ -58,7 +129,7 @@ type RpsResp = {
 export default function Game() {
   const [lang, setLang] = useState<UiLang>("ja");
   const [sound, setSound] = useState(true);
-  const [stage, setStage] = useState<"age" | "role" | "play" | "end">("age");
+  const [stage, setStage] = useState<"login" | "profile" | "age" | "role" | "play" | "end">("login");
   const [role, setRole] = useState<"W" | "M">("W");
   const [token, setToken] = useState<string | null>(null);
   const [view, setView] = useState<View | null>(null);
@@ -68,6 +139,13 @@ export default function Game() {
   const [error, setError] = useState("");
   const [anim, setAnim] = useState<"fall" | "smoke" | null>(null);
 
+  // ログイン（有料会員だけが遊べる）
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [nickname, setNickname] = useState("");
+  const [country, setCountry] = useState("JP");
+  const [notPaid, setNotPaid] = useState(false);
   // じゃんけん
   const [rpsRes, setRpsRes] = useState<RpsResp | null>(null);
   const [myHand, setMyHand] = useState(0);
@@ -88,7 +166,7 @@ export default function Game() {
 
   const t = UI[lang];
   const r = UI_RPS[lang];
-
+  const a = AUTH_TXT[lang] || AUTH_TXT.en;
   // 音声（public/game-audio/言語/ID.mp3）。順番に、続けて再生する。ファイルがなくても、エラーにはしない
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const stopAudio = () => {
@@ -128,7 +206,7 @@ export default function Game() {
     setBusy(true); setError("");
     try {
       const res = await fetch("/api/game/start", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ role: rl, lang }),
       });
       const data = await res.json();
@@ -147,7 +225,7 @@ export default function Game() {
     setBusy(true); setError("");
     try {
       const res = await fetch("/api/game/choose", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ token, choice: id, lang }),
       });
       const data: StepResp & { error?: string } = await res.json();
@@ -219,8 +297,67 @@ export default function Game() {
     play([nv.partnerAudio], lang);
   };
 
-  const pct = (v: number) => Math.max(0, Math.min(100, v));
+    // ログインの記録（トークン）を、APIへ送る
+  const authHeaders = async (): Promise<Record<string, string>> => {
+    const { data } = await supabase.auth.getSession();
+    const tk = data.session?.access_token || "";
+    return tk ? { Authorization: `Bearer ${tk}` } : {};
+  };
 
+  // ログイン済みか、ニックネームを登録済みかを確かめて、次の画面を決める
+  const checkProfile = async () => {
+    const res = await fetch("/api/game/profile", { headers: await authHeaders() });
+    if (res.status === 401) { setStage("login"); return; }
+    if (res.status === 403) { setNotPaid(true); setStage("login"); return; }
+    const data = await res.json().catch(() => ({}));
+    if (data.profile) {
+      setNickname(data.profile.nickname);
+      setCountry(data.profile.country);
+      setStage("age");
+    } else {
+      setStage("profile");
+    }
+  };
+
+  useEffect(() => {
+    const init = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) checkProfile();
+    };
+    init();
+  }, []);
+
+  const doLogin = async () => {
+    setAuthError(""); setNotPaid(false); setBusy(true);
+    const { error: e } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (e) { setAuthError(a.loginFail); setBusy(false); return; }
+    await checkProfile();
+    setBusy(false);
+  };
+
+  const saveProfile = async () => {
+    setAuthError(""); setBusy(true);
+    const res = await fetch("/api/game/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+      body: JSON.stringify({ nickname, country }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) setStage("age");
+    else if (data.error === "nickname_taken") setAuthError(a.taken);
+    else if (data.error === "invalid_nickname") setAuthError(a.invalidNick);
+    else setAuthError(a.saveFail);
+    setBusy(false);
+  };
+
+  const doLogout = async () => {
+    await supabase.auth.signOut();
+    stopAudio();
+    setNotPaid(false); setNickname(""); setPassword("");
+    setStage("login");
+  };
+  const pct = (v: number) => Math.max(0, Math.min(100, v));
+  
   // 言語ボタンと音声ボタン
   const langBar = (
     <div className="langbar">
@@ -246,7 +383,45 @@ export default function Game() {
     <div className="page">
       <Head><title>{t.title} | ADIKIO Technologies</title></Head>
 
-      {stage === "age" && (
+            {stage === "login" && (
+        <div className="card center">
+          {langBar}
+          <h1>{a.loginTitle}</h1>
+          {notPaid ? (
+            <>
+              <p>{a.notPaid}</p>
+              <p className="small"><a href="/room">{a.goRoom}</a></p>
+              <button className="btn alt" onClick={doLogout}>{a.logout}</button>
+            </>
+          ) : (
+            <>
+              <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={a.email} />
+              <input className="field" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={a.password} />
+              {authError && <p className="err">{authError}</p>}
+              <button className="btn" disabled={busy || !email || !password} onClick={doLogin}>{a.login}</button>
+            </>
+          )}
+          <p className="small"><a href="/">{t.backTop}</a></p>
+        </div>
+      )}
+
+      {stage === "profile" && (
+        <div className="card center">
+          {langBar}
+          <h1>{a.profileTitle}</h1>
+          <input className="field" type="text" maxLength={16} value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder={a.nickname} />
+          <p className="small">{a.nicknameNote}</p>
+          <select className="field" value={country} onChange={(e) => setCountry(e.target.value)} aria-label={a.country}>
+            {COUNTRY_CODES.map((c) => (
+              <option key={c} value={c}>{flagOf(c)} {countryName(c, lang)}</option>
+            ))}
+          </select>
+          {authError && <p className="err">{authError}</p>}
+          <button className="btn" disabled={busy || nickname.trim().length < 2} onClick={saveProfile}>{a.save}</button>
+          <button className="btn alt" onClick={doLogout}>{a.logout}</button>
+        </div>
+      )}
+         {stage === "age" && (
         <div className="card center">
           {langBar}
           <h1>{t.title}</h1>
@@ -436,6 +611,7 @@ export default function Game() {
           background: #7c4dff; color: #fff; cursor: pointer; }
         .btn.alt { background: #3a6fd8; }
         .btn:disabled { opacity: 0.6; }
+        .field { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; padding: 12px; border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; background: rgba(255,255,255,0.08); color: #f2efe6; font-size: 16px; }
         .hud { display: flex; gap: 8px; justify-content: space-between; margin-bottom: 14px; }
         .chip { flex: 1; text-align: center; padding: 8px 6px; border-radius: 999px; background: rgba(255,255,255,0.09); font-weight: 700; font-size: 14px; }
         .chip.gold { background: rgba(201,162,39,0.22); color: #ffe08a; }

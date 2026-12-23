@@ -4,11 +4,16 @@ import type { RunState } from '@/lib/game/engine';
 import { PARTNER_GESTURE, TONE_EXPR, TONE_GESTURE } from '@/lib/game/gestures';
 import { archetypeLabelOf, audioIds, endLineOf, isLang, reactionTextOf } from '@/lib/game/text';
 import { endRun, loadRun, saveRun } from '@/lib/game/store';
- 
+import { getPaidPlayer } from '@/lib/gameAuth';
+import { supabaseAdmin } from '@/lib/supabaseAdmin'; 
 // 選択肢を1つ選ぶ。結果の計算は、すべて、ここ（サーバー）で行う。
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
+    const auth = await getPaidPlayer(req);
+  if (!auth.ok) {
+    return res.status(auth.code === 'unauthorized' ? 401 : 403).json({ error: auth.code });
+  }
   try {
     const { token, choice } = req.body || {};
     if (typeof token !== 'string' || typeof choice !== 'number') {
@@ -54,7 +59,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(409).json({ error: '操作が重なったか、古い状態です。最初からやり直してください' });
       }
       // 点数は、ここまでの合計
-      return res.status(200).json({
+            // 終了した1回分の点数を保存する（失敗しても、画面の結果は返す）
+      try {
+        await supabaseAdmin().from('game_scores').insert({
+          email: auth.player.email,
+          score: Math.round(state.total),
+          cleared: state.cleared,
+        });
+      } catch (e) {
+        console.error('game_scores 保存エラー:', e);
+      }
+        return res.status(200).json({
         ...base,
         endLine: endLineOf(kind, lang),
         endAudio: audioIds.end(kind, state.role),
