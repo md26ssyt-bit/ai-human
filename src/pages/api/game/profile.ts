@@ -34,10 +34,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (nickname.length < 2 || nickname.length > 16) {
         return res.status(400).json({ error: 'invalid_nickname' });
       }
-      if (!COUNTRY_RE.test(country)) {
-        if (checkNickname(nickname)) {
+       if (checkNickname(nickname)) {
         return res.status(400).json({ error: 'nickname_banned' });
       }
+      if (!COUNTRY_RE.test(country)) {
         return res.status(400).json({ error: 'invalid_country' });
       }
       const { error } = await admin.from('game_profiles').upsert(
