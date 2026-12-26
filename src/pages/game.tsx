@@ -257,7 +257,7 @@ export default function Game() {
     setBusy(true); setError("");
     try {
       const res = await fetch("/api/game/rps", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+                method: "POST", headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ token, hand, lang }),
       });
       const data: RpsResp & { error?: string } = await res.json();

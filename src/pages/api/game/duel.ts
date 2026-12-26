@@ -3,11 +3,16 @@ import { viewOf } from '@/lib/game/engine';
 import { DUEL_ROUNDS, resolveDuel, startDuel } from '@/lib/game/duel';
 import { isLang } from '@/lib/game/text';
 import { loadRun, saveRun } from '@/lib/game/store';
+import { getPaidPlayer } from '@/lib/gameAuth';
 
 // 早撃ち（じゃんけんのあとの幕間、3回勝負）。反応時間の測定と、勝ち負けは、すべて、ここ（サーバー）で行う。
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
+   const auth = await getPaidPlayer(req);
+  if (!auth.ok) {
+    return res.status(auth.code === 'unauthorized' ? 401 : 403).json({ error: auth.code });
+  } 
   try {
     const { token, action } = req.body || {};
     if (typeof token !== 'string' || !['start', 'shot', 'foul', 'timeout'].includes(action)) {

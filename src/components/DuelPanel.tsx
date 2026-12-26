@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { UI } from "@/lib/game/ui";
 import type { UiLang } from "@/lib/game/ui";
 import { UI_DUEL } from "@/lib/game/uiDuel";
 import { sfxFoul, sfxGo, sfxLose, sfxPetal, sfxShot, sfxStopPetal, sfxUnlock, sfxWin } from "@/lib/game/sfx";
+
+// ログインの記録（トークン）を、APIへ送る
+const authHeaders = async (): Promise<Record<string, string>> => {
+  const { data } = await supabase.auth.getSession();
+  const tk = data.session?.access_token || "";
+  return tk ? { Authorization: `Bearer ${tk}` } : {};
+};
 
 // 早撃ち（3回勝負）の画面。反応時間と、勝ち負けは、サーバー（/api/game/duel）が決める。
 
@@ -59,7 +67,7 @@ export default function DuelPanel({ token, lang, sound, onPetal, onMood, onNext,
     setBusy(true); setError("");
     try {
       const r = await fetch("/api/game/duel", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ token: tokenRef.current, action, lang }),
       });
       const data: RoundRes & { error?: string } = await r.json();
@@ -88,7 +96,7 @@ export default function DuelPanel({ token, lang, sound, onPetal, onMood, onNext,
     if (sound) sfxUnlock();
     try {
       const r = await fetch("/api/game/duel", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ token: tokenRef.current, action: "start", lang }),
       });
       const data = await r.json();
