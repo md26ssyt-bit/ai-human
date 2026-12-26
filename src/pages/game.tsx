@@ -257,7 +257,7 @@ export default function Game() {
     setBusy(true); setError("");
     try {
       const res = await fetch("/api/game/rps", {
-                method: "POST", headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+       method: "POST", headers: { "Content-Type": "application/json", ...(await authHeaders()) },
         body: JSON.stringify({ token, hand, lang }),
       });
       const data: RpsResp & { error?: string } = await res.json();
@@ -358,6 +358,19 @@ export default function Game() {
     setAuthError(a.resetSent);
     setBusy(false);
   };
+    // /room で選んだ言語を引き継ぐ（保存名は adikioLang。room.tsx と同じ）
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("adikioLang");
+      if (saved && (UI_LANGS as readonly string[]).includes(saved)) setLang(saved as UiLang);
+    } catch (e) {}
+  }, []);
+
+  // 言語を変えたとき、保存する（/room に戻っても同じ言語になる）
+  const changeLang = (l: UiLang) => {
+    setLang(l);
+    try { localStorage.setItem("adikioLang", l); } catch (e) {}
+  };
   const doLogout = async () => {
     await supabase.auth.signOut();
     stopAudio();
@@ -370,7 +383,7 @@ export default function Game() {
   const langBar = (
     <div className="langbar">
       {UI_LANGS.map((l) => (
-        <button key={l} className={`lang ${l === lang ? "on" : ""}`} onClick={() => setLang(l)}>{LANG_NAME[l]}</button>
+        <button key={l} className={`lang ${l === lang ? "on" : ""}`} onClick={() => changeLang(l)}>{LANG_NAME[l]}</button>
       ))}
       <button className="lang snd" onClick={toggleSound}>{sound ? t.soundOn : t.soundOff}</button>
        {stage !== "login" && <button className="lang" onClick={doLogout}>{a.logout}</button>} 
