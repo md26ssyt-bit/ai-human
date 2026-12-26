@@ -15,7 +15,7 @@ const GameStage = dynamic(() => import("../components/GameStage"), {
 const AUTH_TXT: Record<string, {
   loginTitle: string; email: string; password: string; login: string; loginFail: string;
   notPaid: string; goRoom: string; profileTitle: string; nickname: string; nicknameNote: string;
-  country: string; save: string; taken: string; invalidNick: string; logout: string; saveFail: string; banned: string;
+  country: string; save: string; taken: string; invalidNick: string; logout: string; saveFail: string; banned: string; forgot: string; resetSent: string;
 }> = {
   ja: {
     loginTitle: "ログイン", email: "メールアドレス", password: "パスワード", login: "ログイン",
@@ -24,8 +24,8 @@ const AUTH_TXT: Record<string, {
     profileTitle: "ニックネームと国を選んでください", nickname: "ニックネーム（2〜16文字）",
     nicknameNote: "ランキングに表示されます。本名やメールアドレスは使わないでください。",
     country: "国", save: "決定", taken: "そのニックネームは、すでに使われています",
-    invalidNick: "2〜16文字で入力してください", logout: "ログアウト", saveFail: "保存できませんでした。もう一度お試しください", banned: "このニックネームは使えません。別の名前にしてください",
-  },
+    invalidNick: "2〜16文字で入力してください", logout: "ログアウト", saveFail: "保存できませんでした。もう一度お試しください", banned: "このニックネームは使えません。別の名前にしてください", forgot: "パスワードを忘れた方・初めての方", resetSent: "パスワード設定のメールを送りました。メールのリンクから設定してください。",
+   },
   en: {
     loginTitle: "Log in", email: "Email", password: "Password", login: "Log in",
     loginFail: "Incorrect email or password",
@@ -33,7 +33,7 @@ const AUTH_TXT: Record<string, {
     profileTitle: "Choose your nickname and country", nickname: "Nickname (2-16 characters)",
     nicknameNote: "Shown on the ranking. Please do not use your real name or email address.",
     country: "Country", save: "Save", taken: "That nickname is already taken",
-    invalidNick: "Please enter 2-16 characters", logout: "Log out", saveFail: "Could not save. Please try again", banned: "That nickname can't be used. Please choose another",
+    invalidNick: "Please enter 2-16 characters", logout: "Log out", saveFail: "Could not save. Please try again", banned: "That nickname can't be used. Please choose another", forgot: "Forgot your password? / First time?", resetSent: "We sent you an email. Please set your password from the link.",
   },
   zh: {
     loginTitle: "登录", email: "邮箱", password: "密码", login: "登录",
@@ -42,7 +42,7 @@ const AUTH_TXT: Record<string, {
     profileTitle: "请选择昵称和国家", nickname: "昵称（2-16个字符）",
     nicknameNote: "将显示在排行榜上。请勿使用真实姓名或邮箱。",
     country: "国家", save: "确定", taken: "该昵称已被使用",
-    invalidNick: "请输入2-16个字符", logout: "退出登录", saveFail: "保存失败，请重试", banned: "该昵称无法使用，请换一个",
+    invalidNick: "请输入2-16个字符", logout: "退出登录", saveFail: "保存失败，请重试", banned: "该昵称无法使用，请换一个", forgot: "忘记密码 / 首次使用", resetSent: "已发送邮件，请通过邮件中的链接设置密码。",
   },
   id: {
     loginTitle: "Masuk", email: "Email", password: "Kata sandi", login: "Masuk",
@@ -51,7 +51,7 @@ const AUTH_TXT: Record<string, {
     profileTitle: "Pilih nama panggilan dan negara", nickname: "Nama panggilan (2-16 karakter)",
     nicknameNote: "Akan tampil di peringkat. Jangan gunakan nama asli atau alamat email.",
     country: "Negara", save: "Simpan", taken: "Nama panggilan itu sudah dipakai",
-    invalidNick: "Masukkan 2-16 karakter", logout: "Keluar", saveFail: "Gagal menyimpan. Silakan coba lagi", banned: "Nama panggilan itu tidak dapat digunakan. Pilih yang lain",
+    invalidNick: "Masukkan 2-16 karakter", logout: "Keluar", saveFail: "Gagal menyimpan. Silakan coba lagi", banned: "Nama panggilan itu tidak dapat digunakan. Pilih yang lain", forgot: "Lupa kata sandi? / Pertama kali?", resetSent: "Email telah dikirim. Atur kata sandi lewat tautan di email.",
   },
   es: {
     loginTitle: "Iniciar sesión", email: "Correo electrónico", password: "Contraseña", login: "Iniciar sesión",
@@ -60,8 +60,8 @@ const AUTH_TXT: Record<string, {
     profileTitle: "Elige tu apodo y tu país", nickname: "Apodo (2-16 caracteres)",
     nicknameNote: "Se mostrará en el ranking. No uses tu nombre real ni tu correo.",
     country: "País", save: "Guardar", taken: "Ese apodo ya está en uso",
-    invalidNick: "Escribe de 2 a 16 caracteres", logout: "Cerrar sesión", saveFail: "No se pudo guardar. Inténtalo de nuevo", banned: "Ese apodo no se puede usar. Elige otro",
-  },
+    invalidNick: "Escribe de 2 a 16 caracteres", logout: "Cerrar sesión", saveFail: "No se pudo guardar. Inténtalo de nuevo", banned: "Ese apodo no se puede usar. Elige otro", forgot: "¿Olvidaste tu contraseña? / ¿Primera vez?", resetSent: "Te enviamos un correo. Configura tu contraseña desde el enlace.",
+    },
 };
 
 // 選べる国（国コード）。必要なら、あとで足せる
@@ -349,7 +349,15 @@ export default function Game() {
     else setAuthError(a.saveFail);
     setBusy(false);
   };
-
+  // パスワード設定のメールを送る（行き先は /set-password）
+  const sendReset = async () => {
+    setAuthError("");
+    if (!email.trim()) return;
+    setBusy(true);
+    await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/set-password` });
+    setAuthError(a.resetSent);
+    setBusy(false);
+  };
   const doLogout = async () => {
     await supabase.auth.signOut();
     stopAudio();
@@ -399,7 +407,8 @@ export default function Game() {
               <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={a.email} />
               <input className="field" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={a.password} />
               {authError && <p className="err">{authError}</p>}
-              <button className="btn" disabled={busy || !email || !password} onClick={doLogin}>{a.login}</button>
+              <button className="btn" disabled={busy || !email || !password} onClick={doLogin}>{a.login}</button>          
+              <button className="btn alt" disabled={busy || !email} onClick={sendReset}>{a.forgot}</button>
             </>
           )}
           <p className="small"><a href="/room">{t.backTop}</a></p>
