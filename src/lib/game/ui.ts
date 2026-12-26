@@ -49,7 +49,7 @@ export type UiText = {
  
 export const UI: Record<UiLang, UiText> = {
   ja: {
-    title: '恋愛ランゲーム（試作）',
+    title: '恋愛ゲーム',
     ageIntro: 'このゲームは、18歳以上の方向けの、フィクションです。性的な内容は含みません。',
     ageNote: '毎週月曜0時（日本時間）にランキングが切り替わります。',
     ageButton: '18歳以上です',
@@ -91,7 +91,7 @@ export const UI: Record<UiLang, UiText> = {
     commFail: '通信に失敗しました。もう一度、選んでください。',
   },
   en: {
-    title: 'Romance Run Game (Prototype)',
+    title: 'Romance Game ',
     ageIntro: 'This game is a work of fiction for ages 18 and over. It contains no sexual content.',
     ageNote: 'Rankings reset every Monday at 0:00 (Japan time).',
     ageButton: "I'm 18 or older",
@@ -133,7 +133,7 @@ export const UI: Record<UiLang, UiText> = {
     commFail: 'Connection failed. Please choose again.',
   },
   zh: {
-    title: '恋爱闯关游戏（试玩版）',
+    title: '恋爱游戏',
     ageIntro: '本游戏为面向18岁以上玩家的虚构作品，不含性相关内容。',
     ageNote: '排行榜每周一0点（日本时间）重置。',
     ageButton: '我已满18岁',
@@ -175,7 +175,7 @@ export const UI: Record<UiLang, UiText> = {
     commFail: '通信失败，请重新选择。',
   },
   id: {
-    title: 'Game Romansa Berantai (Prototipe)',
+    title: 'Game Romansa ',
     ageIntro: 'Game ini adalah karya fiksi untuk usia 18 tahun ke atas. Tidak ada konten seksual.',
     ageNote: 'Peringkat diatur ulang setiap Senin pukul 0:00 (waktu Jepang).',
     ageButton: 'Saya berusia 18 tahun ke atas',
@@ -217,7 +217,7 @@ export const UI: Record<UiLang, UiText> = {
     commFail: 'Koneksi gagal. Silakan pilih lagi.',
   },
   es: {
-    title: 'Juego de Romance en Racha (Prototipo)',
+    title: 'Juego de Romance',
     ageIntro: 'Este juego es una obra de ficción para mayores de 18 años. No contiene contenido sexual.',
     ageNote: 'El ranking se reinicia cada lunes a las 0:00 (hora de Japón).',
     ageButton: 'Tengo 18 años o más',
