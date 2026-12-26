@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
+import { ensureGameAccount } from '@/lib/gameAccount';
  
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
@@ -94,6 +95,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               status: subscription.status,
               currentPeriodEnd: (subscription as any).current_period_end ?? null,
             });
+              try { await ensureGameAccount(email); } catch (e) { console.error('ensureGameAccount エラー:', e); }
           }
         }
         break;
