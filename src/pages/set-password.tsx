@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 const TXT: Record<string, { title: string; pw: string; pw2: string; save: string; short: string; mismatch: string; fail: string; done: string; go: string; invalid: string }> = {
@@ -18,6 +18,7 @@ export default function SetPassword() {
   const [msg, setMsg] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  const verifiedRef = useRef(false);
   const t = TXT[lang] || TXT.en;
 
   // メールのリンクの鍵（token_hash）。あれば、「決定」を押したときに初めて確認する
@@ -48,9 +49,10 @@ export default function SetPassword() {
     if (pw !== pw2) { setMsg(t.mismatch); return; }
     setBusy(true);
     // 鍵があれば、ここで初めて確認する（確認に成功すると、ログインの状態になる）
-    if (hashParam) {
+     if (hashParam && !verifiedRef.current) {
       const { error: vErr } = await supabase.auth.verifyOtp({ token_hash: hashParam, type: "recovery" });
       if (vErr) { setMsg(t.invalid); setBusy(false); return; }
+      verifiedRef.current = true; 
     }
     const { error } = await supabase.auth.updateUser({ password: pw });
     if (error) { setMsg(t.fail); setBusy(false); return; }
