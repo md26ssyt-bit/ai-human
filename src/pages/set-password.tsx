@@ -20,9 +20,17 @@ export default function SetPassword() {
   const [busy, setBusy] = useState(false);
   const t = TXT[lang] || TXT.en;
 
+  // メールのリンクの鍵（token_hash）。あれば、「決定」を押したときに初めて確認する
+  const hashParam = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("token_hash") : null;
+
   useEffect(() => {
     const l = (navigator.language || "en").slice(0, 2);
     setLang(TXT[l] ? l : "en");
+    // 鍵がアドレスにあるときは、すぐ入力欄を出す
+    if (new URLSearchParams(window.location.search).get("token_hash")) {
+      setReady(true);
+      return;
+    }
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (session && (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN")) setReady(true);
     });
@@ -39,6 +47,11 @@ export default function SetPassword() {
     if (pw.length < 8) { setMsg(t.short); return; }
     if (pw !== pw2) { setMsg(t.mismatch); return; }
     setBusy(true);
+    // 鍵があれば、ここで初めて確認する（確認に成功すると、ログインの状態になる）
+    if (hashParam) {
+      const { error: vErr } = await supabase.auth.verifyOtp({ token_hash: hashParam, type: "recovery" });
+      if (vErr) { setMsg(t.invalid); setBusy(false); return; }
+    }
     const { error } = await supabase.auth.updateUser({ password: pw });
     if (error) { setMsg(t.fail); setBusy(false); return; }
     await supabase.auth.signOut();
