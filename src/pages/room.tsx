@@ -633,6 +633,7 @@ const UI: Record<Lang, {
   menuHeading: string;
   btnFortune: string;
   btnPersonality: string;
+  btnGame: string; 
   talkStyleTitle: string;
   talkStyleLabels: Record<'companion' | 'friend' | 'senior' | 'boss' | 'junior' | 'grandpa' | 'auntie' | 'cool', string>;
   occultSelectTitle: string;
@@ -695,6 +696,7 @@ const UI: Record<Lang, {
     menuHeading: '今日はどうしますか？',
     btnFortune: '🔮 占い',
     btnPersonality: '🧩 性格診断',
+    btnGame: '🎮 恋愛ゲーム',  
     talkStyleTitle: 'どんな相手として話しますか？',
     talkStyleLabels: {
       companion: 'やさしい伴走型', friend: '親しい友達型', senior: '頼れる先輩型', boss: '仕事のできる上司型',
@@ -789,6 +791,7 @@ const UI: Record<Lang, {
     menuHeading: 'What would you like to do today?',
     btnFortune: '🔮 Fortune Telling',
     btnPersonality: '🧩 Personality Test',
+    btnGame: '🎮 Romance Game', 
     talkStyleTitle: 'Who would you like to talk to?',
     talkStyleLabels: {
       companion: 'Gentle Companion', friend: 'Close Friend', senior: 'Reliable Senior', boss: 'Sharp Boss',
@@ -882,6 +885,7 @@ const UI: Record<Lang, {
     menuHeading: '今天想做点什么呢？',
     btnFortune: '🔮 占卜',
     btnPersonality: '🧩 性格测试',
+    btnGame: '🎮 恋爱游戏', 
     talkStyleTitle: '您想和什么样的对象聊天？',
     talkStyleLabels: {
       companion: '温柔伴随型', friend: '亲密朋友型', senior: '可靠前辈型', boss: '干练上司型',
@@ -974,6 +978,7 @@ const UI: Record<Lang, {
     menuHeading: 'Hari ini mau melakukan apa?',
     btnFortune: '🔮 Ramalan',
     btnPersonality: '🧩 Tes Kepribadian',
+    btnGame: '🎮 Game Romansa',
     talkStyleTitle: 'Ingin mengobrol dengan siapa?',
     talkStyleLabels: {
       companion: 'Pendamping Lembut', friend: 'Teman Dekat', senior: 'Senior Andalan', boss: 'Atasan Cekatan',
@@ -1065,7 +1070,8 @@ const UI: Record<Lang, {
     characterLabels: { woman: 'Mujer', man: 'Hombre', witch: 'Bruja' },
     menuHeading: '¿Qué te gustaría hacer hoy?',
     btnFortune: '🔮 Adivinación',
-    btnPersonality: '🧩 Test de Personalidad',
+    btnPersonality: '🧩 Test de Personalidad', 
+    btnGame: '🎮 Juego de Romance',
     talkStyleTitle: '¿Con quién te gustaría hablar?',
     talkStyleLabels: {
       companion: 'Acompañante Amable', friend: 'Amigo Cercano', senior: 'Mentor de Confianza', boss: 'Jefe Eficaz',
@@ -2078,6 +2084,7 @@ export default function FortunePage() {
           </div>
           <button onClick={() => setOccultStep('select')} style={{ ...menuButtonStyle, pointerEvents: "auto" }}>{t.btnFortune}</button>
           <button onClick={() => setShowPersonalityIntro(true)} style={{ ...menuButtonStyle, pointerEvents: "auto" }}>{t.btnPersonality}</button>
+          <button onClick={() => { window.location.href = '/game'; }} style={{ ...menuButtonStyle, pointerEvents: "auto" }}>{t.btnGame}</button>
           <button onClick={() => startMode('travel')} style={{ ...menuButtonStyle, pointerEvents: "auto" }}>{t.btnTravel}</button>
           <button onClick={() => startMode('counseling')} style={{ ...menuButtonStyle, pointerEvents: "auto" }}>{t.btnCounseling}</button>
           <button onClick={() => setPendingFreeStart(true)} style={{ ...menuButtonStyle, pointerEvents: "auto" }}>{t.btnFree}</button>
